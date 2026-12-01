@@ -52,7 +52,7 @@ const projects: Project[] = [
     title: "Motion Narrative & Explainers",
     category: "Animation",
     image: "/covers/motion-narrative.webp",
-    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw","6-GJIqHH7wg", "zYzLro-d5jo"]
+    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw","6-GJIqHH7wg", "zYzLro-d5jo", "-dff63avEx8"]
   },
   {
     id: 2,
@@ -116,7 +116,7 @@ const projects: Project[] = [
 ];
 
 // Horizontal (16:9) videos — everything else is a vertical Short (verified against YouTube)
-const horizontalIds = new Set(['gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI']);
+const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI']);
 
 // Projects whose videos are all horizontal (16:9) unless listed otherwise
 const horizontalByDefault = new Set<number>([9]);
