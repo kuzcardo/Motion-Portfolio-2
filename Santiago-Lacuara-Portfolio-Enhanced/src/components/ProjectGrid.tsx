@@ -48,11 +48,40 @@ const details: Record<number, { en: string; es: string; tags: string[] }> = {
 
 const projects: Project[] = [
   {
+    id: 4,
+    title: "Social Media",
+    category: "Content",
+    image: "/covers/social-media.webp",
+    videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "LoIoU1KINDY", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"]
+  },
+  {
+    id: 10,
+    title: "AI Gen",
+    category: "AI Video",
+    image: "/covers/ai-gen.webp",
+    // Addnice ads + "¿Qué pasaría si...?" (shared with Social Media / Motion Narrative & Explainers)
+    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"]
+  },
+  {
     id: 1,
     title: "Motion Narrative & Explainers",
     category: "Animation",
     image: "/covers/motion-narrative.webp",
-    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw","6-GJIqHH7wg", "zYzLro-d5jo", "-dff63avEx8"]
+    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8"]
+  },
+  {
+    id: 7,
+    title: "UX UI & SaaS",
+    category: "Interface",
+    image: "/covers/ux-ui.webp",
+    videos: ["09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+  },
+  {
+    id: 6,
+    title: "Logo & Brand Intros",
+    category: "Branding",
+    image: "/covers/logo-animation.webp",
+    videos: ["YOyoXkFTp50", "gKfQuRYIzS0", "36Zd44weTmA", "4YD__Ie-ghY", "Ua3sqZmoKrQ", "eOTPjy-Fow8", "rZVFAHm61UM", "DOMCyp-lHq0", "bBcI5DwbNrw", "s0AvuRQP16M"]
   },
   {
     id: 2,
@@ -69,27 +98,6 @@ const projects: Project[] = [
     videos: ["PTHEPM34wlk", "PgOQ2mEBIFw", "20b8lFZ3I9c", "NTON1b1vmeI"]
   },
   {
-    id: 4,
-    title: "Social Media",
-    category: "Content",
-    image: "/covers/social-media.webp",
-    videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "LoIoU1KINDY", "WhpoBDGP3Nc", "20b8lFZ3I9c", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "F40p_FA9BnU", "x4VkU7qg_LQ", "bBcI5DwbNrw", "s0AvuRQP16M","c8RDT3T0qNY","rmQQdkXtuTE","ZsfVYNSwr4A","LfhWfHBPOMU","A8VsAxeQFkI","U6O9YYA4-3c"]
-  },
-  {
-    id: 6,
-    title: "Logo animation",
-    category: "Branding",
-    image: "/covers/logo-animation.webp",
-    videos: ["YOyoXkFTp50", "gKfQuRYIzS0", "36Zd44weTmA", "4YD__Ie-ghY", "Ua3sqZmoKrQ", "eOTPjy-Fow8", "rZVFAHm61UM", "DOMCyp-lHq0"]
-  },
-  {
-    id: 7,
-    title: "UX UI & SaaS",
-    category: "Interface",
-    image: "/covers/ux-ui.webp",
-    videos: ["09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ", "zYzLro-d5jo"]
-  },
-  {
     id: 8,
     title: "Dynamic Backgrounds",
     category: "Generative",
@@ -104,14 +112,6 @@ const projects: Project[] = [
     // Client work under copyright: no public videos, visitors request access to the Drive by email
     videos: [],
     requestAccess: true
-  },
-  {
-    id: 10,
-    title: "AI Gen",
-    category: "AI Video",
-    image: "/covers/ai-gen.webp",
-    // Addnice ads + "¿Qué pasaría si...?" (shared with Social Media / Motion Narrative & Explainers)
-    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"]
   }
 ];
 
@@ -140,7 +140,7 @@ export default function ProjectGrid() {
     "Kinetic Typography": "Tipografía Cinética",
     Minimalist: "Minimalista",
     "Social Media": "Redes Sociales",
-    "Logo animation": "Animación de Logos",
+    "Logo & Brand Intros": "Logos e Intros de Marca",
     "UX UI & SaaS": "UX UI y SaaS",
     "Dynamic Backgrounds": "Fondos Dinámicos",
     "Long Form": "Formato Largo",

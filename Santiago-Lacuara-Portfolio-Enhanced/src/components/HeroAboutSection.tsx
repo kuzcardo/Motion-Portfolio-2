@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import Timeline from "./Timeline";
 import AboutPhoto from "./AboutPhoto";
+import ReelButton from "./ReelButton";
 
 // Hero halo entrance timing (seconds). The pulse fires when the scale peaks.
 const HALO_DELAY = 1.6;          // the intro loader slides away at 1.1–1.8s; start as the center clears
@@ -123,6 +124,9 @@ export default function HeroAboutSection() {
             <span className="flex justify-center items-end min-h-[1em]">{typed1}</span>
             <span className="flex justify-center items-end min-h-[1em] gold-text">{typed2}</span>
           </h1>
+          <div className="mt-8 md:mt-10">
+            <ReelButton delay={2.8} />
+          </div>
         </div>
 
         {/* Subtitle (bottom) */}
