@@ -16,7 +16,7 @@ const PAD = 16;    // distance from the photo to the dashed frame / gold corners
  */
 export default function AboutPhoto() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: 0.3 });
   const [done, setDone] = useState(false);
   const [hover, setHover] = useState(false);
 
@@ -49,17 +49,17 @@ export default function AboutPhoto() {
     }
     let cancelled = false;
     (async () => {
-      await new Promise((r) => setTimeout(r, 250));
-      animate(labelOpacity, 1, { duration: 0.3 });
-      await animate(cursorOpacity, 1, { duration: 0.35 });
-      await animate(cursorScale, 0.8, { duration: 0.15 }); // grab
-      await animate(size, 1, { duration: 1.25, ease: [0.65, 0, 0.35, 1] }); // drag
+      await new Promise((r) => setTimeout(r, 60));
+      animate(labelOpacity, 1, { duration: 0.2 });
+      await animate(cursorOpacity, 1, { duration: 0.18 });
+      await animate(cursorScale, 0.8, { duration: 0.1 }); // grab
+      await animate(size, 1, { duration: 0.7, ease: [0.65, 0, 0.35, 1] }); // drag
       if (cancelled) return;
       animate(cursorScale, 1, { duration: 0.15 }); // release
       animate(photoOpacity, 1, { duration: 0.2 });
-      animate(photoScale, 1, { duration: 1.1, ease: [0.22, 1, 0.36, 1] });
-      animate(labelOpacity, 0, { duration: 0.4, delay: 0.3 });
-      await animate(cursorOpacity, 0, { duration: 0.4, delay: 0.25 });
+      animate(photoScale, 1, { duration: 0.8, ease: [0.22, 1, 0.36, 1] });
+      animate(labelOpacity, 0, { duration: 0.3, delay: 0.15 });
+      await animate(cursorOpacity, 0, { duration: 0.3, delay: 0.1 });
       setDone(true);
     })();
     return () => { cancelled = true; };

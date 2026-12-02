@@ -1,6 +1,6 @@
 import { motion, animate, useScroll, useSpring, useTransform, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Plane } from "lucide-react";
+import { Plane, Download } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 type Lang = "en" | "es";
@@ -214,6 +214,41 @@ export default function Timeline() {
           })}
         </ol>
       </div>
+
+      {/* Download CV — both languages, the visitor's language first */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-16 md:mt-24 flex flex-col items-center gap-6 text-center"
+      >
+        <span className="text-[10px] font-grotesk font-medium uppercase tracking-[0.6em]" style={{ color: "var(--accent-ink)" }}>
+          {lang === "es" ? "Descargá mi CV" : "Download my CV"}
+        </span>
+        <div className="flex flex-wrap justify-center gap-4">
+          {(lang === "es" ? ["es", "en"] as const : ["en", "es"] as const).map((l) => (
+            <a
+              key={l}
+              href={`/cv/Santiago-Lacuara-CV-${l.toUpperCase()}.pdf`}
+              download={`Santiago-Lacuara-CV-${l.toUpperCase()}.pdf`}
+              className="reel-btn cursor-grow group inline-flex items-center gap-4 rounded-full pl-[9px] pr-6"
+            >
+              <span className="reel-btn__sheen" aria-hidden />
+              <svg className="reel-btn__stroke" aria-hidden>
+                <rect x="0" y="0" width="100%" height="100%" rx="26" ry="26" />
+              </svg>
+              <span className="reel-btn__orb shrink-0">
+                <svg className="reel-btn__ring" viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="23" /></svg>
+                <span className="reel-btn__play"><Download size={15} strokeWidth={2.2} /></span>
+              </span>
+              <span className="relative text-[10px] md:text-[11px] font-grotesk font-medium uppercase tracking-[0.35em] text-white">
+                {l === "en" ? (lang === "es" ? "CV en Inglés" : "CV English") : (lang === "es" ? "CV en Español" : "CV Spanish")}
+              </span>
+            </a>
+          ))}
+        </div>
+      </motion.div>
     </div>
   );
 }

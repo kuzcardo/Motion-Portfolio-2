@@ -30,9 +30,10 @@ export default function ReelButton({ delay = 0 }: { delay?: number }) {
       <motion.button
         type="button"
         onClick={() => setOpen(true)}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        // mask wipe (left → right) + fast box blur clearing up, like an AE reveal
+        initial={{ opacity: 0, filter: "blur(18px)", clipPath: "inset(0% 100% 0% 0% round 26px)" }}
+        animate={{ opacity: 1, filter: "blur(0px)", clipPath: "inset(0% 0% 0% 0% round 26px)", transitionEnd: { filter: "none", clipPath: "none" } }}
+        transition={{ delay, duration: 0.9, ease: [0.22, 1, 0.36, 1], opacity: { delay, duration: 0.25 }, filter: { delay, duration: 0.8, ease: [0.3, 0.45, 0.35, 1] } }}
         className="reel-btn cursor-grow pointer-events-auto group inline-flex items-center gap-4 rounded-full pl-[9px] pr-6"
       >
         <span className="reel-btn__sheen" aria-hidden />
