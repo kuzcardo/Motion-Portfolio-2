@@ -33,12 +33,17 @@ export default function ReelButton({ delay = 0 }: { delay?: number }) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="reel-btn cursor-grow pointer-events-auto group inline-flex items-center gap-3 rounded-full pl-2 pr-5 py-2 bg-black/75 border border-white/20 hover:border-[var(--accent-ink)] backdrop-blur-md transition-colors"
+        className="reel-btn cursor-grow pointer-events-auto group inline-flex items-center gap-4 rounded-full pl-[9px] pr-6"
       >
-        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-400 text-black transition-transform duration-300 group-hover:scale-110">
-          <Play size={14} fill="currentColor" className="ml-0.5" />
+        <span className="reel-btn__sheen" aria-hidden />
+        <svg className="reel-btn__stroke" aria-hidden>
+          <rect x="0" y="0" width="100%" height="100%" rx="26" ry="26" />
+        </svg>
+        <span className="reel-btn__orb shrink-0">
+          <svg className="reel-btn__ring" viewBox="0 0 48 48" aria-hidden><circle cx="24" cy="24" r="23" /></svg>
+          <span className="reel-btn__play"><Play size={15} fill="currentColor" className="ml-0.5" /></span>
         </span>
-        <span className="text-[10px] md:text-[11px] font-grotesk font-medium uppercase tracking-[0.35em] text-white">
+        <span className="relative text-[10px] md:text-[11px] font-grotesk font-medium uppercase tracking-[0.35em] text-white">
           {label}
         </span>
       </motion.button>
