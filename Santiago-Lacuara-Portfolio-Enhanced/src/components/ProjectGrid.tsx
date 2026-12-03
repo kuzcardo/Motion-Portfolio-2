@@ -87,6 +87,18 @@ const projects: Project[] = [
     category: "Interactive",
     rive: [
       {
+        key: "octopus", src: "/rive/criaturas.riv", artboard: "Octopus", stateMachine: "OctoSM",
+        title: { en: "Octopus", es: "Pulpo" },
+        hint: { en: "Hover · click for color", es: "Pasá el mouse · click: color" },
+        fit: "cover", aspect: "4 / 3", look: 380,
+      },
+      {
+        key: "dragon", src: "/rive/criaturas.riv", artboard: "Dragon", stateMachine: "DragonSM",
+        title: { en: "Dragon", es: "Dragón" },
+        hint: { en: "Hover · click for fire", es: "Pasá el mouse · click: fuego" },
+        fit: "cover", aspect: "4 / 3", look: 380,
+      },
+      {
         key: "style-dial", src: "/rive/site-motion.riv", artboard: "StyleDial", stateMachine: "DialSM",
         title: { en: "Style Dial", es: "Selector de estilos" },
         hint: { en: "Hover the dial · click a style", es: "Pasá el mouse · elegí un estilo" },
@@ -601,7 +613,7 @@ function RiveGallery({ pieces, lang }: { pieces: RiveSpec[]; lang: "en" | "es" }
         const lone = pieces.length % 2 === 1 && i === pieces.length - 1;
         return (
           <figure key={p.key} className={`m-0 ${lone ? "md:col-span-2 md:justify-self-center md:w-[calc(50%-1.5rem)]" : ""}`}>
-            <div className="rive-stage relative aspect-square rounded-2xl overflow-hidden">
+            <div className="rive-stage relative aspect-square rounded-2xl overflow-hidden" style={p.aspect ? { aspectRatio: p.aspect } : undefined}>
               <RivePiece spec={p} lang={lang} />
             </div>
             <figcaption className="mt-4 flex items-baseline justify-between gap-4">

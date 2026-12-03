@@ -14,6 +14,10 @@ export interface RiveSpec {
   tapToggle?: string;
   /** "cover" for pieces that bring their own background (fills the stage) */
   fit?: "contain" | "cover";
+  /** stage shape, e.g. "4 / 3" (default square) */
+  aspect?: string;
+  /** VM numbers lookX/lookY (-1…1) follow the cursor; value = px for a full look */
+  look?: number;
 }
 
 type RiveModule = typeof import("@rive-app/webgl2");
@@ -45,6 +49,7 @@ export default function RivePiece({ spec, lang, className = "", interactive = tr
   useEffect(() => {
     let alive = true;
     let ro: ResizeObserver | null = null;
+    let stopLook = () => {};
     (async () => {
       const [m, buf] = await Promise.all([loadRuntime(), loadFile(spec.src)]);
       const canvas = canvasRef.current;
@@ -63,6 +68,7 @@ export default function RivePiece({ spec, lang, className = "", interactive = tr
           if (!alive) return;
           r.resizeDrawingSurfaceToCanvas();
           applyStrings(r, spec, lang);
+          if (spec.look) stopLook = followCursor(canvas, r, spec.look);
           setReady(true);
         },
       });
@@ -72,6 +78,7 @@ export default function RivePiece({ spec, lang, className = "", interactive = tr
     })();
     return () => {
       alive = false;
+      stopLook();
       ro?.disconnect();
       riveRef.current?.cleanup();
       riveRef.current = null;
@@ -105,4 +112,32 @@ function applyStrings(r: any, spec: RiveSpec, lang: "en" | "es") {
     const s = vmi.string(name);
     if (s) s.value = v[lang];
   }
+}
+
+// eyes follow the cursor anywhere on the page, smoothed; idles while off screen
+function followCursor(canvas: HTMLCanvasElement, r: any, reach: number) {
+  const vmi = r.viewModelInstance;
+  const lx = vmi?.number("lookX"), ly = vmi?.number("lookY");
+  if (!lx || !ly) return () => {};
+  const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const aim = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    tx = clamp((e.clientX - (b.left + b.width / 2)) / reach);
+    ty = clamp((e.clientY - (b.top + b.height / 2)) / reach);
+  };
+  const rest = () => { tx = ty = 0; };
+  const tick = () => {
+    x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+    if (Math.abs(x - lx.value) > 1e-3 || Math.abs(y - ly.value) > 1e-3) { lx.value = x; ly.value = y; }
+    raf = requestAnimationFrame(tick);
+  };
+  window.addEventListener("pointermove", aim, { passive: true });
+  document.documentElement.addEventListener("pointerleave", rest);
+  raf = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("pointermove", aim);
+    document.documentElement.removeEventListener("pointerleave", rest);
+  };
 }
