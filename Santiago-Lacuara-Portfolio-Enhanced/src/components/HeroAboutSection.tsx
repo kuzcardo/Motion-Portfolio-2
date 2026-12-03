@@ -4,6 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import Timeline from "./Timeline";
 import AboutPhoto from "./AboutPhoto";
 import ReelButton from "./ReelButton";
+import Lumi from "./Lumi";
 
 // Hero halo entrance timing (seconds). The pulse fires when the scale peaks.
 const HALO_DELAY = 1.6;          // the intro loader slides away at 1.1–1.8s; start as the center clears
@@ -117,6 +118,13 @@ export default function HeroAboutSection() {
           </motion.svg>
           <div className="halo-follow" />
         </motion.div>
+
+        {/* Lumi — perched on top of the ring, drops in once the halo has landed */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] md:w-[450px] md:h-[450px] pointer-events-none z-20">
+          <div className="lumi-perch">
+            <Lumi delay={HALO_DELAY + HALO_DUR + 0.15} />
+          </div>
+        </div>
 
         {/* Title */}
         <div className="relative z-30 flex flex-col items-center pointer-events-none px-4">

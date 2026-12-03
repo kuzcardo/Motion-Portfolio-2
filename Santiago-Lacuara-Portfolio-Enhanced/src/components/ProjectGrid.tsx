@@ -1,7 +1,8 @@
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, type MotionValue } from "motion/react";
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { X, Lock } from "lucide-react";
+import { X, Lock, MousePointerClick, Hand } from "lucide-react";
+import RivePiece, { type RiveSpec } from "./RivePiece";
 
 interface Project {
   id: number;
@@ -10,6 +11,7 @@ interface Project {
   image?: string; // optional: cards without an image show a typographic cover
   videos?: string[]; // YouTube video IDs
   requestAccess?: boolean; // not clickable: visitors ask by email for access to a private Drive
+  rive?: RiveSpec[]; // interactive pieces: the modal shows live Rive canvases instead of videos
 }
 
 // Description + tools shown on the right side of each card
@@ -41,6 +43,9 @@ const details: Record<number, { en: string; es: string; tags: string[] }> = {
   9: { en: "Longer edits — YouTube videos, interviews, podcasts and event recaps. I shape the story in the edit, find the pace, clean up the audio and add motion graphics and sound design. These projects are client work protected by copyright and confidentiality agreements, so they aren't public: request access and I'll share the private Drive folder with you.",
        es: "Ediciones largas: videos de YouTube, entrevistas, podcasts y resúmenes de eventos. Armo la historia en la edición, encuentro el ritmo, limpio el audio y sumo motion graphics y diseño sonoro. Estos proyectos son trabajos para clientes protegidos por derechos de autor y acuerdos de confidencialidad, por eso no son públicos: pedí acceso y te comparto la carpeta privada de Drive.",
        tags: [...BASE, "ElevenLabs"] },
+  11: { en: "Motion you can play with. I design and animate interactive pieces in Rive — buttons, selectors and characters with state machines that react to hover, clicks and taps — ready to drop into websites and apps as tiny, sharp files that run in real time.",
+        es: "Motion para jugar. Diseño y animo piezas interactivas en Rive —botones, selectores y personajes con state machines que reaccionan al mouse, a los clicks y al toque— listas para sumar a webs y apps como archivos livianos y nítidos que corren en tiempo real.",
+        tags: ["Rive", "State Machines", "Data Binding", "Web Runtime"] },
   10: { en: "Videos generated with AI models and finished with motion design. I combine image and video models with my own animation, editing and code-driven tools to create visuals that would be impossible or too expensive to shoot, keeping a consistent look across every shot.",
         es: "Videos generados con modelos de IA y terminados con motion design. Combino modelos de imagen y video con mi propia animación, edición y herramientas basadas en código para crear visuales imposibles o demasiado caros de filmar, manteniendo una estética coherente en cada plano.",
         tags: [...BASE, "Higgsfield", "Runway", "Seedream", "Remotion", "Magnific", "Claude Code", "Antigravity", "Codex"] },
@@ -75,6 +80,30 @@ const projects: Project[] = [
     category: "Interface",
     image: "/covers/ux-ui.webp",
     videos: ["09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+  },
+  {
+    id: 11,
+    title: "Interactive Motion",
+    category: "Interactive",
+    rive: [
+      {
+        key: "style-dial", src: "/rive/site-motion.riv", artboard: "StyleDial", stateMachine: "DialSM",
+        title: { en: "Style Dial", es: "Selector de estilos" },
+        hint: { en: "Hover the dial · click a style", es: "Pasá el mouse · elegí un estilo" },
+      },
+      {
+        key: "reel-button", src: "/rive/site-motion.riv", artboard: "ReelButton", stateMachine: "ReelSM",
+        title: { en: "Demo Reel Button", es: "Botón Demo Reel" },
+        hint: { en: "Hover · click", es: "Pasá el mouse · hacé click" },
+        strings: { label: { en: "WATCH DEMO REEL", es: "VER DEMO REEL" } },
+      },
+      {
+        key: "barquito", src: "/rive/barquito.riv", artboard: "Boat_Scene", stateMachine: "State Machine 1",
+        title: { en: "Little Boat", es: "Barquito" },
+        hint: { en: "Hover the boat", es: "Pasá el mouse por el bote" },
+        tapToggle: "isRowing", fit: "cover",
+      },
+    ],
   },
   {
     id: 6,
@@ -145,6 +174,7 @@ export default function ProjectGrid() {
     "Dynamic Backgrounds": "Fondos Dinámicos",
     "Long Form": "Formato Largo",
     "AI Gen": "Generado con IA",
+    "Interactive Motion": "Motion Interactivo",
   };
   const projTitle = (title: string) =>
     language === "es" ? titleES[title] || title : title;
@@ -323,6 +353,9 @@ export default function ProjectGrid() {
                 )}
               </div>
 
+              {selectedProject.rive ? (
+                <RiveGallery pieces={selectedProject.rive} lang={language} />
+              ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-row-dense gap-3 md:gap-6">
                 {!selectedProject.videos?.length && (
                   <div className="col-span-full py-16 text-center text-[10px] font-grotesk uppercase tracking-[0.4em] text-white/50">
@@ -349,6 +382,7 @@ export default function ProjectGrid() {
                   });
                 })()}
               </div>
+              )}
             </motion.div>
           </motion.div>
         )}
@@ -398,7 +432,9 @@ function StackCard({
       >
         {/* Left: image */}
         <div className="relative overflow-hidden">
-          {project.image ? (
+          {project.rive ? (
+            <LiveCover spec={project.rive[0]} active={isTop} />
+          ) : project.image ? (
             <img
               src={project.image}
               alt={project.title}
@@ -550,5 +586,55 @@ function StyleIndex({ titles, current, visible, label, onJump }: {
         </motion.nav>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * Interactive Motion modal: live Rive pieces with room to breathe — big square
+ * stages, wide gaps, and a hint under each one telling people how to play.
+ */
+function RiveGallery({ pieces, lang }: { pieces: RiveSpec[]; lang: "en" | "es" }) {
+  const touch = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12">
+      {pieces.map((p, i) => {
+        const lone = pieces.length % 2 === 1 && i === pieces.length - 1;
+        return (
+          <figure key={p.key} className={`m-0 ${lone ? "md:col-span-2 md:justify-self-center md:w-[calc(50%-1.5rem)]" : ""}`}>
+            <div className="rive-stage relative aspect-square rounded-2xl overflow-hidden">
+              <RivePiece spec={p} lang={lang} />
+            </div>
+            <figcaption className="mt-4 flex items-baseline justify-between gap-4">
+              <span className="text-lg md:text-xl font-poppins font-bold tracking-tight">{p.title[lang]}</span>
+              <span className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-grotesk uppercase tracking-[0.22em] text-white/50 text-right">
+                {touch ? <Hand size={13} aria-hidden /> : <MousePointerClick size={13} aria-hidden />}
+                {touch ? (lang === "es" ? "Tocá para jugar" : "Tap to play") : p.hint[lang]}
+              </span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Card cover for Interactive Motion: the first piece playing live (no input),
+ *  mounted only once the card gets near the screen. */
+function LiveCover({ spec, active }: { spec: RiveSpec; active: boolean }) {
+  const { language } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "100% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`rive-cover absolute inset-0 transition-[opacity,filter] duration-700 ${active ? "md:opacity-100" : "md:opacity-60 md:grayscale"}`}>
+      <span className="rive-cover__word font-display font-bold uppercase tracking-tighter" aria-hidden>Rive</span>
+      {near && <div className="absolute inset-[6%]"><RivePiece spec={spec} lang={language} interactive={false} /></div>}
+    </div>
   );
 }
