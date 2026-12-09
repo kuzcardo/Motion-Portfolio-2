@@ -12,25 +12,27 @@ interface Project {
   videos?: string[]; // YouTube video IDs
   requestAccess?: boolean; // not clickable: visitors ask by email for access to a private Drive
   rive?: RiveSpec[]; // interactive pieces: the modal shows live Rive canvases instead of videos
+  subs?: SubCategory[]; // tabs inside the modal ("All" + one per sub-category)
 }
+
+interface SubCategory { key: string; title: { en: string; es: string }; videos: string[] }
+
+const uniq = (...lists: string[][]) => [...new Set(lists.flat())];
 
 // Description + tools shown on the right side of each card
 const BASE = ["After Effects", "Premiere Pro"];
 // extra scroll (in viewport heights) after the last card so it rests in focus
 const STACK_TAIL = 0.35;
 const details: Record<number, { en: string; es: string; tags: string[] }> = {
-  1: { en: "Story-driven animation that turns an idea into a visual narrative. I write the beats, design every scene and animate it frame by frame, so brand stories, explainers and launches feel like a short film, not a slideshow — with illustration, AI imagery and sound carrying the message.",
-       es: "Animación con narrativa que convierte una idea en una historia visual. Escribo los momentos clave, diseño cada escena y la animo cuadro a cuadro, para que historias de marca, explainers y lanzamientos se sientan como un cortometraje y no como una presentación, con ilustración, imágenes de IA y sonido contando el mensaje.",
-       tags: [...BASE, "Illustrator", "AI Image Generation"] },
   2: { en: "Type that moves with rhythm and intention. Every word is timed to the voice and the music, with weight, speed and spacing that follow the emotion of the script, so the message lands even with the sound off. Ideal for quotes, podcasts, ads and launch teasers.",
        es: "Tipografía que se mueve con ritmo e intención. Cada palabra está sincronizada con la voz y la música, con peso, velocidad y espaciado que siguen la emoción del guion, para que el mensaje llegue incluso sin sonido. Ideal para frases, podcasts, anuncios y teasers de lanzamiento.",
        tags: [...BASE, "Illustrator"] },
   3: { en: "Clean, Dan Koe–style animation: few elements, precise timing and plenty of negative space. Simple shapes, a restrained palette and smooth easing keep all the attention on the idea, perfect for creators, educational content and brands that want to look calm and premium.",
        es: "Animación limpia al estilo Dan Koe: pocos elementos, timing preciso y mucho espacio negativo. Formas simples, una paleta contenida y curvas de animación suaves mantienen toda la atención en la idea; perfecta para creadores, contenido educativo y marcas que quieren verse calmas y premium.",
        tags: [...BASE] },
-  4: { en: "Scroll-stopping vertical content and ads for brands like Cashea, Addnice and Mercado Libre. Fast hooks in the first second, captions, sound design and clean voice-overs, built natively for Reels, TikTok and Shorts and tested to keep people watching until the end.",
-       es: "Contenido vertical y anuncios que frenan el scroll, para marcas como Cashea, Addnice y Mercado Libre. Ganchos rápidos en el primer segundo, subtítulos, diseño sonoro y voces limpias, pensados de forma nativa para Reels, TikTok y Shorts para que la gente mire hasta el final.",
-       tags: [...BASE, "Photoshop", "ElevenLabs", "Adobe Podcast", "AI Gen"] },
+  4: { en: "Content built for Reels, TikTok and Shorts: ads for brands like Cashea, Mercado Libre, Corona and Addnice, AI-generated videos finished with motion design, and story-driven explainers animated scene by scene. Fast hooks in the first second, captions, sound design and clean voice-overs, so people watch until the end.",
+       es: "Contenido pensado para Reels, TikTok y Shorts: anuncios para marcas como Cashea, Mercado Libre, Corona y Addnice, videos generados con IA y terminados con motion design, y explainers con narrativa animados escena por escena. Ganchos rápidos en el primer segundo, subtítulos, diseño sonoro y voces limpias, para que la gente mire hasta el final.",
+       tags: [...BASE, "Illustrator", "Photoshop", "ElevenLabs", "Higgsfield", "Runway", "Seedream", "Remotion", "Magnific", "Claude Code"] },
   6: { en: "Logo reveals and brand intros that give an identity its first heartbeat. I study the shapes and the personality of the brand to build an animation that feels like it, with versions for intros, outros, socials and presentations, so the logo moves the same way everywhere.",
        es: "Revelados de logo e intros de marca que le dan a una identidad su primer latido. Estudio las formas y la personalidad de la marca para crear una animación que se sienta propia, con versiones para intros, cierres, redes y presentaciones, así el logo se mueve igual en todos lados.",
        tags: [...BASE] },
@@ -46,10 +48,13 @@ const details: Record<number, { en: string; es: string; tags: string[] }> = {
   11: { en: "Motion you can play with. I design and animate interactive pieces in Rive — buttons, selectors and characters with state machines that react to hover, clicks and taps — ready to drop into websites and apps as tiny, sharp files that run in real time.",
         es: "Motion para jugar. Diseño y animo piezas interactivas en Rive —botones, selectores y personajes con state machines que reaccionan al mouse, a los clicks y al toque— listas para sumar a webs y apps como archivos livianos y nítidos que corren en tiempo real.",
         tags: ["Rive", "State Machines", "Data Binding", "Web Runtime"] },
-  10: { en: "Videos generated with AI models and finished with motion design. I combine image and video models with my own animation, editing and code-driven tools to create visuals that would be impossible or too expensive to shoot, keeping a consistent look across every shot.",
-        es: "Videos generados con modelos de IA y terminados con motion design. Combino modelos de imagen y video con mi propia animación, edición y herramientas basadas en código para crear visuales imposibles o demasiado caros de filmar, manteniendo una estética coherente en cada plano.",
-        tags: [...BASE, "Higgsfield", "Runway", "Seedream", "Remotion", "Magnific", "Claude Code", "Antigravity", "Codex"] },
 };
+
+const SOCIAL_SUBS: SubCategory[] = [
+  { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "LoIoU1KINDY", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
+  { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"] },
+  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8"] },
+];
 
 const projects: Project[] = [
   {
@@ -57,22 +62,9 @@ const projects: Project[] = [
     title: "Social Media",
     category: "Content",
     image: "/covers/social-media.webp",
-    videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "LoIoU1KINDY", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"]
-  },
-  {
-    id: 10,
-    title: "AI Gen",
-    category: "AI Video",
-    image: "/covers/ai-gen.webp",
-    // Addnice ads + "¿Qué pasaría si...?" (shared with Social Media / Motion Narrative & Explainers)
-    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"]
-  },
-  {
-    id: 1,
-    title: "Motion Narrative & Explainers",
-    category: "Animation",
-    image: "/covers/motion-narrative.webp",
-    videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8"]
+    // three former styles merged; a video can sit in two tabs but "All" shows it once
+    subs: SOCIAL_SUBS,
+    videos: uniq(...SOCIAL_SUBS.map((x) => x.videos)),
   },
   {
     id: 7,
@@ -177,7 +169,6 @@ export default function ProjectGrid() {
   const { t, language } = useLanguage();
   // Bilingual project titles (only the ones that differ per language)
   const titleES: Record<string, string> = {
-    "Motion Narrative & Explainers": "Narrativa Animada y Explainers",
     "Kinetic Typography": "Tipografía Cinética",
     Minimalist: "Minimalista",
     "Social Media": "Redes Sociales",
@@ -185,7 +176,6 @@ export default function ProjectGrid() {
     "UX UI & SaaS": "UX UI y SaaS",
     "Dynamic Backgrounds": "Fondos Dinámicos",
     "Long Form": "Formato Largo",
-    "AI Gen": "Generado con IA",
     "Interactive Motion": "Motion Interactivo",
   };
   const projTitle = (title: string) =>
@@ -204,6 +194,9 @@ export default function ProjectGrid() {
   };
   const projCat = (cat: string) => (language === "es" ? catES[cat] || cat : cat);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [sub, setSub] = useState("all"); // active tab inside the modal
+  const [fullId, setFullId] = useState<string | null>(null); // phone: video open full screen
+  useEffect(() => { setSub("all"); }, [selectedProject]);
   useEffect(() => {
     // Notify Navbar to hide/show
     const event = new CustomEvent('toggleNavbar', { detail: selectedProject !== null });
@@ -215,7 +208,11 @@ export default function ProjectGrid() {
       document.body.style.overflow = 'unset';
     }
     if (!selectedProject) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedProject(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.yt-full')) return; // the full-screen player closes first
+      setSelectedProject(null);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedProject]);
@@ -365,17 +362,29 @@ export default function ProjectGrid() {
                 )}
               </div>
 
+              {selectedProject.subs && (
+                <div role="tablist" className="sub-tabs -mt-2 mb-6 md:mb-8 flex flex-wrap gap-2">
+                  {[{ key: "all", title: { en: "All", es: "Todos" }, videos: selectedProject.videos ?? [] }, ...selectedProject.subs].map((t) => (
+                    <button key={t.key} role="tab" aria-selected={sub === t.key} onClick={() => setSub(t.key)}
+                      className={`sub-tab cursor-grow rounded-full px-4 py-2 text-[10px] md:text-[11px] font-grotesk font-semibold uppercase tracking-[0.18em] ${sub === t.key ? "is-on" : ""}`}>
+                      {t.title[language]}
+                      <span className="ml-2 tabular-nums opacity-60">{t.videos.length}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {selectedProject.rive ? (
                 <RiveGallery pieces={selectedProject.rive} lang={language} />
               ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-row-dense gap-3 md:gap-6">
+              <div key={sub} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-row-dense gap-3 md:gap-6">
                 {!selectedProject.videos?.length && (
                   <div className="col-span-full py-16 text-center text-[10px] font-grotesk uppercase tracking-[0.4em] text-white/50">
                     {t('projects.soon')}
                   </div>
                 )}
                 {(() => {
-                  const vids = selectedProject.videos ?? [];
+                  const vids = selectedProject.subs?.find((x) => x.key === sub)?.videos ?? selectedProject.videos ?? [];
                   const isH = (id: string) => horizontalByDefault.has(selectedProject.id) || horizontalIds.has(id);
                   const horiz = vids.filter(isH);
                   const vert = vids.filter((v) => !isH(v));
@@ -388,7 +397,7 @@ export default function ProjectGrid() {
                         key={videoId + idx}
                         className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
                       >
-                        <LiteYouTube id={videoId} title={`${selectedProject.title} video ${idx + 1}`} />
+                        <LiteYouTube id={videoId} title={`${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
                       </div>
                     );
                   });
@@ -399,6 +408,7 @@ export default function ProjectGrid() {
           </motion.div>
         )}
       </AnimatePresence>
+      {fullId && <FullPlayer id={fullId} onClose={() => setFullId(null)} />}
     </section>
   );
 }
@@ -532,7 +542,7 @@ function StackCard({
 
 // Lightweight YouTube embed: shows the thumbnail + play button and only loads the
 // real player when clicked. Opening a style with 18 videos no longer loads 18 players.
-function LiteYouTube({ id, title }: { id: string; title: string; key?: string | number }) {
+function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: string | number; onFull?: (id: string) => void }) {
   const [play, setPlay] = useState(false);
   if (play) {
     return (
@@ -541,7 +551,7 @@ function LiteYouTube({ id, title }: { id: string; title: string; key?: string | 
         src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=1&playsinline=1`}
         title={title}
         frameBorder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
       ></iframe>
     );
@@ -549,7 +559,8 @@ function LiteYouTube({ id, title }: { id: string; title: string; key?: string | 
   return (
     <button
       type="button"
-      onClick={() => setPlay(true)}
+      // phones: open the video full screen instead of playing it in the small tile
+      onClick={() => (onFull ? onFull(id) : setPlay(true))}
       aria-label={`Play ${title}`}
       className="cursor-grow group/yt absolute inset-0 w-full h-full"
     >
@@ -562,6 +573,46 @@ function LiteYouTube({ id, title }: { id: string; title: string; key?: string | 
       />
       <span className="absolute inset-0 bg-[rgba(0,0,0,0.2)] group-hover/yt:bg-transparent transition-colors" />
     </button>
+  );
+}
+
+/** Phones: the video fills the whole screen (true fullscreen where the browser allows it,
+ *  e.g. Android; on iPhone a fixed full-viewport player), with a close button. */
+function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
+  const { language } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    let entered = false;
+    el?.requestFullscreen?.().then(() => { entered = true; }).catch(() => {});
+    const onChange = () => { if (entered && !document.fullscreenElement) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("fullscreenchange", onChange);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, []);
+  return (
+    <div ref={ref} className="yt-full fixed inset-0 z-[70] bg-black" role="dialog" aria-modal="true">
+      <iframe
+        className="absolute inset-0 w-full h-full"
+        src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=1&playsinline=1`}
+        title="Video"
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen
+      />
+      <button
+        onClick={onClose}
+        className="yt-full__close absolute left-3 z-10 text-white bg-black/60 backdrop-blur p-2.5 rounded-full"
+        aria-label={language === "es" ? "Cerrar" : "Close"}
+      >
+        <X size={22} />
+      </button>
+    </div>
   );
 }
 

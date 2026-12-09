@@ -850,3 +850,12 @@ html.theme-light .lumi__ring { stroke: rgba(176, 116, 44, 0.5); }
   color: transparent;
   -webkit-text-stroke: 1px rgba(233, 184, 114, 0.12);
 }
+
+/* Tabs inside a merged style (Social Media: All / Commercials / AI / Narrative) */
+.sub-tab { color: rgba(255,255,255,.7); border: 1px solid rgba(233,184,114,.28); background: rgba(233,184,114,.06); transition: background .25s, color .25s, border-color .25s; }
+.sub-tab:hover { color: #fff; border-color: rgba(233,184,114,.6); }
+.sub-tab.is-on { color: #1a1612; background: #E9B872; border-color: #E9B872; }
+html.theme-light .sub-tab { color: rgba(0,0,0,.7); }
+html.theme-light .sub-tab.is-on { color: #1a1612; }
+/* Phone full-screen player: keep the close button clear of the notch */
+.yt-full__close { top: calc(env(safe-area-inset-top, 0px) + 14px); }
