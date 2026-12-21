@@ -51,7 +51,7 @@ const details: Record<number, { en: string; es: string; tags: string[] }> = {
 };
 
 const SOCIAL_SUBS: SubCategory[] = [
-  { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "LoIoU1KINDY", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
+  { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
   { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"] },
   { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
 ];
