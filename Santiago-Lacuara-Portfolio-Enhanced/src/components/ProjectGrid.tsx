@@ -71,7 +71,7 @@ const projects: Project[] = [
     title: "UX UI & SaaS",
     category: "Interface",
     image: "/covers/ux-ui.webp",
-    videos: ["09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+    videos: ["/videos/spotify-saas-horizontal.mp4", "/videos/spotify-saas-vertical.mp4", "09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
   },
   {
     id: 11,
@@ -149,7 +149,16 @@ const projects: Project[] = [
 ];
 
 // Horizontal (16:9) videos — everything else is a vertical Short (verified against YouTube)
-const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI']);
+const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI', '/videos/spotify-saas-horizontal.mp4']);
+
+// Videos hosted on the site (public/videos) instead of YouTube: the id is the file path,
+// and the poster is the same name in .jpg
+const isFile = (id: string) => id.startsWith("/");
+const posterOf = (id: string) => (isFile(id) ? id.replace(/\.mp4$/, ".jpg") : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+const fileTitles: Record<string, string> = {
+  "/videos/spotify-saas-horizontal.mp4": "Spotify SaaS (horizontal)",
+  "/videos/spotify-saas-vertical.mp4": "Spotify SaaS (vertical)",
+};
 
 // Projects whose videos are all horizontal (16:9) unless listed otherwise
 const horizontalByDefault = new Set<number>([9]);
@@ -397,7 +406,7 @@ export default function ProjectGrid() {
                         key={videoId + idx}
                         className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
                       >
-                        <LiteYouTube id={videoId} title={`${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
+                        <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
                       </div>
                     );
                   });
@@ -544,6 +553,7 @@ function StackCard({
 // real player when clicked. Opening a style with 18 videos no longer loads 18 players.
 function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: string | number; onFull?: (id: string) => void }) {
   const [play, setPlay] = useState(false);
+  if (play && isFile(id)) return <FileVideo src={id} title={title} />;
   if (play) {
     return (
       <iframe
@@ -565,7 +575,7 @@ function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: s
       className="cursor-grow group/yt absolute inset-0 w-full h-full"
     >
       <img
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        src={posterOf(id)}
         alt=""
         loading="lazy"
         decoding="async"
@@ -573,6 +583,24 @@ function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: s
       />
       <span className="absolute inset-0 bg-[rgba(0,0,0,0.2)] group-hover/yt:bg-transparent transition-colors" />
     </button>
+  );
+}
+
+/** Player for videos hosted on the site: native controls, starts on click. */
+function FileVideo({ src, title }: { src: string; title: string }) {
+  return (
+    <video
+      className="absolute inset-0 w-full h-full object-contain bg-black"
+      src={src}
+      poster={posterOf(src)}
+      aria-label={title}
+      controls
+      autoPlay
+      playsInline
+      data-file-video
+      // one at a time: starting this one pauses the others
+      onPlay={(e) => document.querySelectorAll<HTMLVideoElement>("video[data-file-video]").forEach((v) => { if (v !== e.currentTarget) v.pause(); })}
+    />
   );
 }
 
@@ -597,6 +625,7 @@ function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
   }, []);
   return (
     <div ref={ref} className="yt-full fixed inset-0 z-[70] bg-black" role="dialog" aria-modal="true">
+      {isFile(id) ? <FileVideo src={id} title={fileTitles[id] ?? "Video"} /> : (
       <iframe
         className="absolute inset-0 w-full h-full"
         src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=1&playsinline=1`}
@@ -605,6 +634,7 @@ function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
       />
+      )}
       <button
         onClick={onClose}
         className="yt-full__close absolute left-3 z-10 text-white bg-black/60 backdrop-blur p-2.5 rounded-full"
