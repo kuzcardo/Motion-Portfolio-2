@@ -859,3 +859,20 @@ html.theme-light .sub-tab { color: rgba(0,0,0,.7); }
 html.theme-light .sub-tab.is-on { color: #1a1612; }
 /* Phone full-screen player: keep the close button clear of the notch */
 .yt-full__close { top: calc(env(safe-area-inset-top, 0px) + 14px); }
+/* share sits under the close button: next to it, it covered the YouTube title */
+.yt-full__share { top: calc(env(safe-area-inset-top, 0px) + 66px); }
+
+/* Share button on every video */
+.share-btn { color: #fff; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.14); transition: background .25s, color .25s, border-color .25s; }
+.share-btn:hover, .share-btn:focus-visible { color: #1a1612; background: #E9B872; border-color: #E9B872; }
+html.theme-light .share-btn:not(:hover):not(:focus-visible) { color: #fff; }
+/* Vertical / horizontal filter: a segmented control, so it reads apart from the style tabs */
+.orient { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.orient__opt { color: rgba(255,255,255,.65); transition: background .25s, color .25s; }
+.orient__opt:hover:not(:disabled) { color: #fff; }
+.orient__opt.is-on { color: #fff; background: rgba(255,255,255,.14); }
+.orient__opt:disabled { opacity: .35; cursor: not-allowed; }
+html.theme-light .orient { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.1); }
+html.theme-light .orient__opt { color: rgba(0,0,0,.65); }
+html.theme-light .orient__opt:hover:not(:disabled) { color: #1a1612; }
+html.theme-light .orient__opt.is-on { color: #1a1612; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }

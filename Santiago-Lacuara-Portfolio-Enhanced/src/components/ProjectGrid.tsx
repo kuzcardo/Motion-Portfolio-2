@@ -1,7 +1,7 @@
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, type MotionValue } from "motion/react";
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { X, Lock, MousePointerClick, Hand } from "lucide-react";
+import { X, Lock, MousePointerClick, Hand, Share2, Check, RectangleHorizontal, RectangleVertical } from "lucide-react";
 import RivePiece, { type RiveSpec } from "./RivePiece";
 
 interface Project {
@@ -162,6 +162,26 @@ const fileTitles: Record<string, string> = {
   "/videos/pinterest-saas-vertical.mp4": "Pinterest SaaS (vertical)",
 };
 
+// Share links point to the portfolio, not to YouTube: /?v=<key> opens the style with that video on top.
+// The key is the YouTube id, or the file name for videos hosted here.
+const shareKey = (id: string) => (isFile(id) ? id.replace(/^\/videos\//, "").replace(/\.mp4$/, "") : id);
+const shareUrl = (id: string) => `${window.location.origin}/?v=${encodeURIComponent(shareKey(id))}`;
+function sharedFromUrl() {
+  const key = new URLSearchParams(window.location.search).get("v");
+  if (!key) return null;
+  for (const project of projects) {
+    const id = project.videos?.find((v) => shareKey(v) === key);
+    if (id) return { project, id };
+  }
+  return null;
+}
+function clearShareUrl() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("v")) return;
+  url.searchParams.delete("v");
+  window.history.replaceState(null, "", url);
+}
+
 // Projects whose videos are all horizontal (16:9) unless listed otherwise
 const horizontalByDefault = new Set<number>([9]);
 
@@ -175,6 +195,8 @@ function accessMailto(lang: string) {
     : "Hi Santiago,\n\nI saw your portfolio and would like to see your Long Form work. Could you give me access to the Drive folder?\n\nName:\nCompany:\n\nThanks!";
   return `mailto:${ACCESS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+type Orient = "all" | "v" | "h";
 
 export default function ProjectGrid() {
   const { t, language } = useLanguage();
@@ -207,7 +229,21 @@ export default function ProjectGrid() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [sub, setSub] = useState("all"); // active tab inside the modal
   const [fullId, setFullId] = useState<string | null>(null); // phone: video open full screen
-  useEffect(() => { setSub("all"); }, [selectedProject]);
+  const [orient, setOrient] = useState<Orient>("all"); // vertical / horizontal filter inside the modal
+  const [shared, setShared] = useState(false); // the full-screen video came from a share link
+  useEffect(() => { setSub("all"); setOrient("all"); }, [selectedProject]);
+  useEffect(() => {
+    const hit = sharedFromUrl();
+    if (!hit) return;
+    // wait for the intro loader (1.1s): when it ends it gives the page its scroll back
+    const tmr = setTimeout(() => {
+      setSelectedProject(hit.project);
+      setShared(true);
+      setFullId(hit.id);
+    }, 1200);
+    return () => clearTimeout(tmr);
+  }, []);
+  const closeFull = () => { setFullId(null); setShared(false); clearShareUrl(); };
   useEffect(() => {
     // Notify Navbar to hide/show
     const event = new CustomEvent('toggleNavbar', { detail: selectedProject !== null });
@@ -387,39 +423,48 @@ export default function ProjectGrid() {
 
               {selectedProject.rive ? (
                 <RiveGallery pieces={selectedProject.rive} lang={language} />
-              ) : (
-              <div key={sub} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-row-dense gap-3 md:gap-6">
-                {!selectedProject.videos?.length && (
-                  <div className="col-span-full py-16 text-center text-[10px] font-grotesk uppercase tracking-[0.4em] text-white/50">
-                    {t('projects.soon')}
-                  </div>
-                )}
-                {(() => {
-                  const vids = selectedProject.subs?.find((x) => x.key === sub)?.videos ?? selectedProject.videos ?? [];
-                  const isH = (id: string) => horizontalByDefault.has(selectedProject.id) || horizontalIds.has(id);
-                  const horiz = vids.filter(isH);
-                  const vert = vids.filter((v) => !isH(v));
-                  // horizontals first so rows stay clean; verticals after
-                  return [...horiz, ...vert].map((videoId, idx) => {
-                    const isHorizontal = isH(videoId);
-                    const lone = isHorizontal && horiz.length % 2 === 1 && idx === horiz.length - 1;
-                    return (
-                      <div
-                        key={videoId + idx}
-                        className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
-                      >
-                        <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
-              )}
+              ) : (() => {
+                const vids = selectedProject.subs?.find((x) => x.key === sub)?.videos ?? selectedProject.videos ?? [];
+                const isH = (id: string) => horizontalByDefault.has(selectedProject.id) || horizontalIds.has(id);
+                const allH = vids.filter(isH);
+                const allV = vids.filter((v) => !isH(v));
+                // a tab without videos in the chosen shape shows everything instead of an empty grid
+                const shape: Orient = (orient === "h" && !allH.length) || (orient === "v" && !allV.length) ? "all" : orient;
+                const horiz = shape === "v" ? [] : allH;
+                const vert = shape === "h" ? [] : allV;
+                return (
+                  <>
+                    {vids.length > 0 && (
+                      <OrientFilter value={shape} onChange={setOrient} total={vids.length} v={allV.length} h={allH.length} lang={language} />
+                    )}
+                    <div key={`${sub}-${shape}`} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-row-dense gap-3 md:gap-6">
+                      {!vids.length && (
+                        <div className="col-span-full py-16 text-center text-[10px] font-grotesk uppercase tracking-[0.4em] text-white/50">
+                          {t('projects.soon')}
+                        </div>
+                      )}
+                      {/* horizontals first so rows stay clean; verticals after */}
+                      {[...horiz, ...vert].map((videoId, idx) => {
+                        const isHorizontal = isH(videoId);
+                        const lone = isHorizontal && horiz.length % 2 === 1 && idx === horiz.length - 1;
+                        return (
+                          <div
+                            key={videoId}
+                            className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
+                          >
+                            <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                );
+              })()}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-      {fullId && <FullPlayer id={fullId} onClose={() => setFullId(null)} />}
+      {fullId && <FullPlayer id={fullId} shared={shared} onClose={closeFull} />}
     </section>
   );
 }
@@ -555,9 +600,10 @@ function StackCard({
 // real player when clicked. Opening a style with 18 videos no longer loads 18 players.
 function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: string | number; onFull?: (id: string) => void }) {
   const [play, setPlay] = useState(false);
-  if (play && isFile(id)) return <FileVideo src={id} title={title} />;
   if (play) {
     return (
+      <>
+      {isFile(id) ? <FileVideo src={id} title={title} /> : (
       <iframe
         className="absolute inset-0 w-full h-full"
         src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=1&playsinline=1`}
@@ -566,9 +612,14 @@ function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: s
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
       ></iframe>
+      )}
+      {/* half-way down while playing: the corners belong to the player's own controls */}
+      <ShareButton id={id} title={title} className="right-2 top-1/2 -translate-y-1/2" />
+      </>
     );
   }
   return (
+    <>
     <button
       type="button"
       // phones: open the video full screen instead of playing it in the small tile
@@ -585,11 +636,88 @@ function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: s
       />
       <span className="absolute inset-0 bg-[rgba(0,0,0,0.2)] group-hover/yt:bg-transparent transition-colors" />
     </button>
+    <ShareButton id={id} title={title} className="right-2 top-2 md:right-3 md:top-3" />
+    </>
+  );
+}
+
+// In-app browsers (Instagram, LinkedIn…) can block the clipboard API: fall back to the older copy command
+async function copyText(text: string) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the fallback */ }
+  const el = document.createElement("textarea");
+  el.value = text;
+  el.readOnly = true;
+  el.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  // inside the full-screen element when there is one: nothing outside it can be selected
+  (document.fullscreenElement ?? document.body).appendChild(el);
+  el.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { /* not supported */ }
+  el.remove();
+  return ok;
+}
+
+/** Shares a link to this video inside the portfolio: the phone's share sheet, or copy on desktop. */
+function ShareButton({ id, title, className }: { id: string; title: string; className: string }) {
+  const { language } = useLanguage();
+  const es = language === "es";
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const tmr = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(tmr);
+  }, [copied]);
+  const share = async () => {
+    const url = shareUrl(id);
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: "Santiago Lacuara — Motion Graphics", url }); return; }
+      catch (e) { if ((e as Error).name === "AbortError") return; } // closed the sheet: nothing to do
+    }
+    if (await copyText(url)) setCopied(true);
+    else window.prompt(es ? "Copiá el link:" : "Copy the link:", url);
+  };
+  return (
+    <button
+      type="button"
+      onClick={share}
+      aria-label={`${es ? "Compartir" : "Share"} ${title}`}
+      title={es ? "Compartir" : "Share"}
+      className={`share-btn cursor-grow absolute z-10 flex items-center gap-1.5 rounded-full p-2.5 backdrop-blur ${className}`}
+    >
+      {copied ? <Check size={16} /> : <Share2 size={16} />}
+      <span aria-live="polite" className={copied ? "pr-1 text-[11px] font-grotesk font-semibold whitespace-nowrap" : "sr-only"}>
+        {copied ? (es ? "Link copiado" : "Link copied") : ""}
+      </span>
+    </button>
+  );
+}
+
+/** All / vertical / horizontal. A shape with no videos in this style stays visible but disabled. */
+function OrientFilter({ value, onChange, total, v, h, lang }: {
+  value: Orient; onChange: (o: Orient) => void; total: number; v: number; h: number; lang: "en" | "es";
+}) {
+  const es = lang === "es";
+  const options = [
+    { key: "all" as const, label: es ? "Todos" : "All", n: total, icon: null },
+    { key: "v" as const, label: es ? "Verticales" : "Vertical", n: v, icon: <RectangleVertical size={14} /> },
+    { key: "h" as const, label: es ? "Horizontales" : "Horizontal", n: h, icon: <RectangleHorizontal size={14} /> },
+  ];
+  return (
+    <div role="group" aria-label={es ? "Formato" : "Format"} className="orient mb-5 md:mb-6 flex md:inline-flex rounded-full p-1">
+      {options.map((o) => (
+        <button key={o.key} type="button" aria-pressed={value === o.key} disabled={!o.n} onClick={() => onChange(o.key)}
+          className={`orient__opt cursor-grow flex flex-1 md:flex-none items-center justify-center gap-1 md:gap-1.5 rounded-full px-2 md:px-4 py-2 max-[359px]:[&>svg]:hidden text-[11px] md:text-xs font-grotesk font-medium whitespace-nowrap ${value === o.key ? "is-on" : ""}`}>
+          {o.icon}
+          {o.label}
+          <span className="tabular-nums opacity-60">{o.n}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
 /** Player for videos hosted on the site: native controls, starts on click. */
-function FileVideo({ src, title }: { src: string; title: string }) {
+function FileVideo({ src, title, autoPlay = true }: { src: string; title: string; autoPlay?: boolean }) {
   return (
     <video
       className="absolute inset-0 w-full h-full object-contain bg-black"
@@ -597,7 +725,7 @@ function FileVideo({ src, title }: { src: string; title: string }) {
       poster={posterOf(src)}
       aria-label={title}
       controls
-      autoPlay
+      autoPlay={autoPlay}
       playsInline
       data-file-video
       // one at a time: starting this one pauses the others
@@ -606,17 +734,18 @@ function FileVideo({ src, title }: { src: string; title: string }) {
   );
 }
 
-/** Phones: the video fills the whole screen (true fullscreen where the browser allows it,
+/** Phones, and share links on any screen: the video fills the whole screen (true fullscreen where the browser allows it,
  *  e.g. Android; on iPhone a fixed full-viewport player), with a close button. */
-function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
+function FullPlayer({ id, shared, onClose }: { id: string; shared: boolean; onClose: () => void }) {
   const { language } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     let entered = false;
-    el?.requestFullscreen?.().then(() => { entered = true; }).catch(() => {});
+    // from a share link there was no tap yet: browsers refuse full screen and sound until there is one
+    if (!shared) el?.requestFullscreen?.().then(() => { entered = true; }).catch(() => {});
     const onChange = () => { if (entered && !document.fullscreenElement) onClose(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
     document.addEventListener("fullscreenchange", onChange);
     window.addEventListener("keydown", onKey);
     return () => {
@@ -627,10 +756,10 @@ function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
   }, []);
   return (
     <div ref={ref} className="yt-full fixed inset-0 z-[70] bg-black" role="dialog" aria-modal="true">
-      {isFile(id) ? <FileVideo src={id} title={fileTitles[id] ?? "Video"} /> : (
+      {isFile(id) ? <FileVideo src={id} title={fileTitles[id] ?? "Video"} autoPlay={!shared} /> : (
       <iframe
         className="absolute inset-0 w-full h-full"
-        src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=1&playsinline=1`}
+        src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=${shared ? 0 : 1}&playsinline=1`}
         title="Video"
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -644,6 +773,7 @@ function FullPlayer({ id, onClose }: { id: string; onClose: () => void }) {
       >
         <X size={22} />
       </button>
+      <ShareButton id={id} title={fileTitles[id] ?? "video"} className="yt-full__share left-3 h-[42px] min-w-[42px] justify-center" />
     </div>
   );
 }
