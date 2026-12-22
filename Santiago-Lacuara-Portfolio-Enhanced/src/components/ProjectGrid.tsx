@@ -71,7 +71,7 @@ const projects: Project[] = [
     title: "UX UI & SaaS",
     category: "Interface",
     image: "/covers/ux-ui.webp",
-    videos: ["/videos/spotify-saas-horizontal.mp4", "/videos/spotify-saas-vertical.mp4", "09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+    videos: ["/videos/spotify-saas-horizontal.mp4", "/videos/spotify-saas-vertical.mp4", "/videos/pinterest-saas-horizontal.mp4", "/videos/pinterest-saas-vertical.mp4", "09rOZHMihbc", "ajPRSX3PAgk", "vxdvbLCZn5U", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
   },
   {
     id: 11,
@@ -149,7 +149,7 @@ const projects: Project[] = [
 ];
 
 // Horizontal (16:9) videos — everything else is a vertical Short (verified against YouTube)
-const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI', '/videos/spotify-saas-horizontal.mp4']);
+const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', 'vxdvbLCZn5U', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI', '/videos/spotify-saas-horizontal.mp4', '/videos/pinterest-saas-horizontal.mp4']);
 
 // Videos hosted on the site (public/videos) instead of YouTube: the id is the file path,
 // and the poster is the same name in .jpg
@@ -158,6 +158,8 @@ const posterOf = (id: string) => (isFile(id) ? id.replace(/\.mp4$/, ".jpg") : `h
 const fileTitles: Record<string, string> = {
   "/videos/spotify-saas-horizontal.mp4": "Spotify SaaS (horizontal)",
   "/videos/spotify-saas-vertical.mp4": "Spotify SaaS (vertical)",
+  "/videos/pinterest-saas-horizontal.mp4": "Pinterest SaaS (horizontal)",
+  "/videos/pinterest-saas-vertical.mp4": "Pinterest SaaS (vertical)",
 };
 
 // Projects whose videos are all horizontal (16:9) unless listed otherwise
