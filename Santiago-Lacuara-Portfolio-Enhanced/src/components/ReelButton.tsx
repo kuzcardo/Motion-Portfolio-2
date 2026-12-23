@@ -4,7 +4,10 @@ import { createPortal } from "react-dom";
 import { Play, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
-const REEL_ID = "zYzLro-d5jo"; // Demo Reel Santiago Lacuara (16:9)
+const REEL = "/videos/demo-reel.mp4"; // 16:9, cover next to it as .jpg
+
+// Safari only plays with sound when asked during the click, so not with autoPlay
+const start = (v: HTMLVideoElement | null) => { v?.play().catch(() => {}); };
 
 /** "Watch reel" pill for the hero + the modal that plays the demo reel. */
 export default function ReelButton({ delay = 0 }: { delay?: number }) {
@@ -77,13 +80,13 @@ export default function ReelButton({ delay = 0 }: { delay?: number }) {
                   <X size={22} />
                 </button>
                 <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#111] border border-white/10 shadow-2xl">
-                  <iframe
+                  <video
                     className="w-full h-full"
-                    src={`https://www.youtube.com/embed/${REEL_ID}?rel=0&autoplay=1&playsinline=1`}
-                    title="Demo Reel — Santiago Lacuara"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
+                    src={REEL}
+                    poster={REEL.replace(".mp4", ".jpg")}
+                    aria-label="Demo Reel — Santiago Lacuara"
+                    ref={start}
+                    controls playsInline
                   />
                 </div>
               </motion.div>

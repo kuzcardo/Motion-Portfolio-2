@@ -933,6 +933,12 @@ html.theme-light .orient__opt.is-on { color: #1a1612; background: #fff; box-shad
 .top-card:hover .top-card__play { transform: scale(1.1); }
 .top-empty { display: grid; place-items: center; background: rgba(255,255,255,.02); }
 .top-empty b { font-size: clamp(90px, 14vw, 180px); line-height: 1; font-weight: 700; }
+/* three vertical videos: title on the left, videos on the right */
+@media (min-width: 1024px) {
+  .top-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: center; }
+  .top-side h2 { margin-bottom: 0; }
+  .top-side .top-list { width: 100%; margin-inline: 0; }
+}
 #top h2, .top-empty b { font-variant-numeric: lining-nums; }
 @media (max-width: 767px) { .top-frame.is-empty { aspect-ratio: 16 / 9; } }
 .top-name { display: flex; gap: 14px; margin-top: 16px; font-size: 14px; }

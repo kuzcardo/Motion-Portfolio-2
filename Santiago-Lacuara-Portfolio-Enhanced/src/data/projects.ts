@@ -141,8 +141,12 @@ export const fileTitles: Record<string, string> = {
 // Share links point to the portfolio, not to YouTube: /v/<key> opens the style with that video on top.
 // The key is the YouTube id, or the file name for videos hosted here. The build writes one page per
 // link (see vite.config.ts) so chats and social networks show the video's own title and image.
-// "My Current Top 3": video ids in order; null leaves the space empty
-export const topVideos: (string | null)[] = [null, null, null];
+// "My Current Top 3", in order. null leaves the space empty. preview = short silent clip + .jpg cover, for YouTube videos
+export const topVideos: ({ id: string; preview?: string } | null)[] = [
+  { id: "/videos/flower-in-a-hurricane.mp4" },
+  { id: "/videos/arq-saas-vertical.mp4" },
+  { id: "Sq8HyEhXAYM", preview: "/videos/alexandros-preview.mp4" },
+];
 
 export const shareKey = (id: string) => (isFile(id) ? id.replace(/^\/videos\//, "").replace(/\.mp4$/, "") : id);
 export const sharePath = (id: string) => `/v/${encodeURIComponent(shareKey(id))}`;

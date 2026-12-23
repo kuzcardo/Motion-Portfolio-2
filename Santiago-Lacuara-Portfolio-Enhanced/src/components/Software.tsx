@@ -7,14 +7,14 @@ const MAIN: { ids: LogoId[]; level: number } = { ids: ["ae"], level: 10 };
 const TOOLS: { ids: LogoId[]; level: number }[] = [
   { ids: ["pr"], level: 9 },
   { ids: ["ps"], level: 8 },
-  { ids: ["ai"], level: 8 },
-  { ids: ["elevenlabs"], level: 8 },
+  { ids: ["ai"], level: 6 },
+  { ids: ["elevenlabs"], level: 6 },
   { ids: ["higgsfield", "magnific", "seedream", "runway"], level: 9 },
   { ids: ["claude", "codex", "antigravity"], level: 9 },
   { ids: ["remotion"], level: 9 },
-  { ids: ["clickup"], level: 8 },
+  { ids: ["clickup"], level: 6 },
   { ids: ["rive"], level: 7 },
-  { ids: ["html", "css", "react"], level: 7 },
+  { ids: ["html", "css", "react"], level: 6 },
 ];
 const ALSO: LogoId[] = ["notion", "slack", "frameio"];
 
