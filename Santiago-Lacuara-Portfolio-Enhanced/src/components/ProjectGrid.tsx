@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { X, Lock, MousePointerClick, Hand, RectangleHorizontal, RectangleVertical } from "lucide-react";
 import FullPlayer from "./FullPlayer";
+import { popPlayer, pushPlayer } from "./playerHistory";
 import ShareButton from "./ShareButton";
 import RivePiece, { type RiveSpec } from "./RivePiece";
 import { projects, horizontalIds, horizontalByDefault, isFile, posterOf, fileTitles, shareKey, type Project } from "../data/projects";
@@ -117,9 +118,9 @@ export default function ProjectGrid() {
   }, []);
   // The phone's back button / swipe closes the video instead of leaving the site: opening adds a
   // history step and closing goes back over it.
-  const openFull = (id: string) => { window.history.pushState({ player: true }, ""); setFullId(id); };
+  const openFull = (id: string) => { pushPlayer(); setFullId(id); };
   const closeFull = () => {
-    if (window.history.state?.player) { window.history.back(); return; } // popstate below closes it
+    if (window.history.state?.player) { popPlayer(); return; } // popstate below closes it
     setFullId(null); setShared(false); clearShareUrl();
   };
   useEffect(() => {

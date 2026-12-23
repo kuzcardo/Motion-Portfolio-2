@@ -5,6 +5,7 @@ import { Play } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { horizontalIds, isFile, posterOf, topVideos } from "../data/projects";
 import FullPlayer, { nameOf } from "./FullPlayer";
+import { popPlayer, pushPlayer } from "./playerHistory";
 
 const RATIO = { h: 16 / 9, v: 9 / 16, empty: 4 / 5 };
 const ratioOf = (id?: string) => (!id ? RATIO.empty : horizontalIds.has(id) ? RATIO.h : RATIO.v);
@@ -30,7 +31,7 @@ export default function TopVideos() {
   const { t } = useLanguage();
   const [open, setOpen] = useState<string | null>(null);
   // the phone's back button closes the video instead of leaving the site
-  const show = (id: string) => { window.history.pushState({ player: true }, ""); setOpen(id); };
+  const show = (id: string) => { pushPlayer(); setOpen(id); };
   useEffect(() => {
     if (!open) return;
     const onPop = () => setOpen(null);
@@ -73,7 +74,7 @@ export default function TopVideos() {
       </div>
       {createPortal(
         <AnimatePresence>
-          {open && <FullPlayer key={open} id={open} horizontal={horizontalIds.has(open)} shared={false} onClose={() => window.history.back()} />}
+          {open && <FullPlayer key={open} id={open} horizontal={horizontalIds.has(open)} shared={false} onClose={popPlayer} />}
         </AnimatePresence>, document.body)}
     </section>
   );
