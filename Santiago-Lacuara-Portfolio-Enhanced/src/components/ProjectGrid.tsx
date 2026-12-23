@@ -1,9 +1,11 @@
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent, type MotionValue } from "motion/react";
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { X, Lock, MousePointerClick, Hand, Share2, Check, RectangleHorizontal, RectangleVertical } from "lucide-react";
+import { X, Lock, MousePointerClick, Hand, RectangleHorizontal, RectangleVertical } from "lucide-react";
+import FullPlayer from "./FullPlayer";
+import ShareButton from "./ShareButton";
 import RivePiece, { type RiveSpec } from "./RivePiece";
-import { projects, horizontalIds, horizontalByDefault, isFile, posterOf, fileTitles, shareKey, sharePath, type Project } from "../data/projects";
+import { projects, horizontalIds, horizontalByDefault, isFile, posterOf, fileTitles, shareKey, type Project } from "../data/projects";
 
 // Description + tools shown on the right side of each card
 const BASE = ["After Effects", "Premiere Pro"];
@@ -113,7 +115,18 @@ export default function ProjectGrid() {
     }, 1200);
     return () => clearTimeout(tmr);
   }, []);
-  const closeFull = () => { setFullId(null); setShared(false); clearShareUrl(); };
+  // The phone's back button / swipe closes the video instead of leaving the site: opening adds a
+  // history step and closing goes back over it.
+  const openFull = (id: string) => { window.history.pushState({ player: true }, ""); setFullId(id); };
+  const closeFull = () => {
+    if (window.history.state?.player) { window.history.back(); return; } // popstate below closes it
+    setFullId(null); setShared(false); clearShareUrl();
+  };
+  useEffect(() => {
+    const onPop = () => { setFullId(null); setShared(false); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   useEffect(() => {
     // Notify Navbar to hide/show
     const event = new CustomEvent('toggleNavbar', { detail: selectedProject !== null });
@@ -322,7 +335,7 @@ export default function ProjectGrid() {
                             key={videoId}
                             className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
                           >
-                            <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} wide={lone} onFull={isMobile ? setFullId : undefined} />
+                            <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} wide={lone} onFull={isMobile ? openFull : undefined} />
                           </div>
                         );
                       })}
@@ -334,7 +347,9 @@ export default function ProjectGrid() {
           </motion.div>
         )}
       </AnimatePresence>
-      {fullId && <FullPlayer id={fullId} shared={shared} onClose={closeFull} />}
+      <AnimatePresence>
+        {fullId && <FullPlayer key={fullId} id={fullId} horizontal={horizontalIds.has(fullId)} shared={shared} onClose={closeFull} />}
+      </AnimatePresence>
     </section>
   );
 }
@@ -484,7 +499,7 @@ function LiteYouTube({ id, title, wide, onFull }: { id: string; title: string; w
       ></iframe>
       )}
       {/* half-way down while playing: the corners belong to the player's own controls */}
-      <ShareButton id={id} title={title} className="right-2 top-1/2 -translate-y-1/2" />
+      <ShareButton id={id} title={title} className="absolute z-10 right-2 top-1/2 -translate-y-1/2" />
       </>
     );
   }
@@ -509,59 +524,8 @@ function LiteYouTube({ id, title, wide, onFull }: { id: string; title: string; w
       />
       <span className="absolute inset-0 bg-[rgba(0,0,0,0.2)] group-hover/yt:bg-transparent transition-colors" />
     </button>
-    <ShareButton id={id} title={title} className="right-2 top-2 md:right-3 md:top-3" />
+    <ShareButton id={id} title={title} className="absolute z-10 right-2 top-2 md:right-3 md:top-3" />
     </>
-  );
-}
-
-// In-app browsers (Instagram, LinkedIn…) can block the clipboard API: fall back to the older copy command
-async function copyText(text: string) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the fallback */ }
-  const el = document.createElement("textarea");
-  el.value = text;
-  el.readOnly = true;
-  el.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-  // inside the full-screen element when there is one: nothing outside it can be selected
-  (document.fullscreenElement ?? document.body).appendChild(el);
-  el.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch { /* not supported */ }
-  el.remove();
-  return ok;
-}
-
-/** Shares a link to this video inside the portfolio: the phone's share sheet, or copy on desktop. */
-function ShareButton({ id, title, className }: { id: string; title: string; className: string }) {
-  const { language } = useLanguage();
-  const es = language === "es";
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const tmr = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(tmr);
-  }, [copied]);
-  const share = async () => {
-    const url = window.location.origin + sharePath(id);
-    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: "Santiago Lacuara — Motion Graphics", url }); return; }
-      catch (e) { if ((e as Error).name === "AbortError") return; } // closed the sheet: nothing to do
-    }
-    if (await copyText(url)) setCopied(true);
-    else window.prompt(es ? "Copiá el link:" : "Copy the link:", url);
-  };
-  return (
-    <button
-      type="button"
-      onClick={share}
-      aria-label={`${es ? "Compartir" : "Share"} ${title}`}
-      title={es ? "Compartir" : "Share"}
-      className={`share-btn cursor-grow absolute z-10 flex items-center gap-1.5 rounded-full p-2.5 backdrop-blur ${className}`}
-    >
-      {copied ? <Check size={16} /> : <Share2 size={16} />}
-      <span aria-live="polite" className={copied ? "pr-1 text-[11px] font-grotesk font-semibold whitespace-nowrap" : "sr-only"}>
-        {copied ? (es ? "Link copiado" : "Link copied") : ""}
-      </span>
-    </button>
   );
 }
 
@@ -590,7 +554,7 @@ function OrientFilter({ value, onChange, total, v, h, lang }: {
 }
 
 /** Player for videos hosted on the site: native controls, starts on click. */
-function FileVideo({ src, title, autoPlay = true }: { src: string; title: string; autoPlay?: boolean }) {
+function FileVideo({ src, title }: { src: string; title: string }) {
   return (
     <video
       className="absolute inset-0 w-full h-full object-contain bg-black"
@@ -598,56 +562,12 @@ function FileVideo({ src, title, autoPlay = true }: { src: string; title: string
       poster={posterOf(src)}
       aria-label={title}
       controls
-      autoPlay={autoPlay}
+      autoPlay
       playsInline
       data-file-video
       // one at a time: starting this one pauses the others
       onPlay={(e) => document.querySelectorAll<HTMLVideoElement>("video[data-file-video]").forEach((v) => { if (v !== e.currentTarget) v.pause(); })}
     />
-  );
-}
-
-/** Phones, and share links on any screen: the video fills the whole screen (true fullscreen where the browser allows it,
- *  e.g. Android; on iPhone a fixed full-viewport player), with a close button. */
-function FullPlayer({ id, shared, onClose }: { id: string; shared: boolean; onClose: () => void }) {
-  const { language } = useLanguage();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    let entered = false;
-    // from a share link there was no tap yet: browsers refuse full screen and sound until there is one
-    if (!shared) el?.requestFullscreen?.().then(() => { entered = true; }).catch(() => {});
-    const onChange = () => { if (entered && !document.fullscreenElement) onClose(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
-    document.addEventListener("fullscreenchange", onChange);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("fullscreenchange", onChange);
-      window.removeEventListener("keydown", onKey);
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    };
-  }, []);
-  return (
-    <div ref={ref} className="yt-full fixed inset-0 z-[70] bg-black" role="dialog" aria-modal="true">
-      {isFile(id) ? <FileVideo src={id} title={fileTitles[id] ?? "Video"} autoPlay={!shared} /> : (
-      <iframe
-        className="absolute inset-0 w-full h-full"
-        src={`https://www.youtube.com/embed/${id}?rel=0&autoplay=${shared ? 0 : 1}&playsinline=1`}
-        title="Video"
-        frameBorder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-      )}
-      <button
-        onClick={onClose}
-        className="yt-full__close absolute left-3 z-10 text-white bg-black/60 backdrop-blur p-2.5 rounded-full"
-        aria-label={language === "es" ? "Cerrar" : "Close"}
-      >
-        <X size={22} />
-      </button>
-      <ShareButton id={id} title={fileTitles[id] ?? "video"} className="yt-full__share left-3 h-[42px] min-w-[42px] justify-center" />
-    </div>
   );
 }
 
