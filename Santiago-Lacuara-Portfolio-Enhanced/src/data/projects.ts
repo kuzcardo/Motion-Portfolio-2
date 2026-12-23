@@ -20,7 +20,7 @@ const uniq = (...lists: string[][]) => [...new Set(lists.flat())];
 const SOCIAL_SUBS: SubCategory[] = [
   { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["5wCe-o8G3Sw", "3BxmxXZetrQ", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
   { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"] },
-  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
+  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["/videos/la-luz-de-la-luna.mp4", "ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
 ];
 
 export const projects: Project[] = [
@@ -134,6 +134,7 @@ export const fileTitles: Record<string, string> = {
   "/videos/clickup-saas-horizontal.mp4": "ClickUp SaaS (horizontal)",
   "/videos/clickup-saas-vertical.mp4": "ClickUp SaaS (vertical)",
   "/videos/type-beat.mp4": "Type Beat",
+  "/videos/la-luz-de-la-luna.mp4": "La luz de la Luna",
   "/videos/flower-in-a-hurricane.mp4": "Flower in a Hurricane",
   "/videos/irresponsables.mp4": "Irresponsables",
   "/videos/only-call-me-when-youre-high.mp4": "Only call me when you're high",
@@ -146,7 +147,7 @@ export const fileTitles: Record<string, string> = {
 export const topVideos: ({ id: string; preview?: string } | null)[] = [
   { id: "/videos/flower-in-a-hurricane.mp4" },
   { id: "/videos/arq-saas-vertical.mp4" },
-  { id: "Sq8HyEhXAYM", preview: "/videos/alexandros-preview.mp4" },
+  { id: "/videos/la-luz-de-la-luna.mp4" },
 ];
 
 export const shareKey = (id: string) => (isFile(id) ? id.replace(/^\/videos\//, "").replace(/\.mp4$/, "") : id);
