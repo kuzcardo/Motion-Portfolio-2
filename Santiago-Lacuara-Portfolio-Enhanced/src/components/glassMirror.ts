@@ -1,16 +1,15 @@
 /**
- * Liquid glass for browsers that cannot bend their own backdrop (Safari, every iPhone browser, Firefox).
- * Each frame it redraws, in a canvas the size of the bar, what the page has behind the bar (background,
- * boxes, images, lines, text), and a small shader bends that picture with the same lens Chrome uses.
- * Only elements close to the bar are drawn, and nothing runs while the bar is off screen.
+ * Liquid glass of the navbar. No browser lets us choose what its backdrop shows, so the bar redraws what
+ * is behind it in a canvas (text, images and boxes) and a small shader bends that picture like a lens.
+ * Dashed lines, the background and anything that keeps moving are left out on purpose: the glass stays
+ * clean and has nothing to do while the page is still.
  */
-const SKIP = "nav, .grain-overlay, [role=dialog], script, style, [data-glass-skip]";
+const SKIP = "nav, svg, canvas, video, iframe, script, style, [role=dialog], .grain-overlay, .bg-blobs, .bg-grid-global, .trail-layer, .marquee, .rive-cover, .custom-cursor";
 const NEAR = 160; // px around the bar that are kept ready for fast scrolls
-const IDLE_MS = 220; // redraw pace while the page is still (only the slow background glow moves)
-const BUSY_MS = 60; // same, with something animated behind the bar
+const SETTLE_MS = 1300; // keep drawing this long after the last change (reveals, colour fades, the bar sliding in)
 
 const VERT = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
-// Same formula as lensMap() in LiquidGlass.tsx
+// Strong at the rim, where the glass curves; a slow ripple in the middle; each colour bends a bit differently
 const FRAG = `precision highp float;
 uniform sampler2D tex; uniform vec2 size; uniform float dpr; uniform float strength;
 vec3 soft(vec2 q){
@@ -91,14 +90,14 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
       if (el.matches(SKIP)) return;
       order.set(el, order.size);
       io!.observe(el);
-      if (el.tagName.toLowerCase() !== "svg") for (const c of el.children) visit(c);
+      for (const c of el.children) visit(c);
     };
     for (const c of page.children) visit(c);
   };
   let rewatch = 0;
   const later = () => { clearTimeout(rewatch); rewatch = window.setTimeout(watch, 200); };
   const mo = new MutationObserver((ms) => {
-    if (ms.some((m) => !(m.target as Element).closest?.(SKIP))) later();
+    if (ms.some((m) => !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest(SKIP))) later();
   });
 
   // ---- drawing ----
@@ -140,24 +139,16 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
     box(r, radius);
     ctx.fill();
   };
-  const paintGrid = (cs: CSSStyleDeclaration, r: DOMRect) => {
-    const step = parseFloat(cs.backgroundSize) || 118;
-    ctx.fillStyle = cs.backgroundImage.match(COLOR)?.[0] ?? "transparent";
-    for (let x = r.left; x < r.right; x += step) ctx.fillRect(x, r.top, 1, r.height);
-    for (let y = r.top; y < r.bottom; y += step) ctx.fillRect(r.left, y, r.width, 1);
-  };
-  const paintImage = (el: HTMLElement, r: DOMRect, cs: CSSStyleDeclaration) => {
-    let w = 0, h = 0;
-    if (el instanceof HTMLImageElement) { if (!el.complete || new URL(el.currentSrc || el.src, location.href).origin !== location.origin) return; w = el.naturalWidth; h = el.naturalHeight; }
-    else if (el instanceof HTMLVideoElement) { if (el.readyState < 2) return; w = el.videoWidth; h = el.videoHeight; }
-    else { w = (el as HTMLCanvasElement).width; h = (el as HTMLCanvasElement).height; }
+  const paintImage = (el: HTMLImageElement, r: DOMRect, cs: CSSStyleDeclaration) => {
+    if (!el.complete || new URL(el.currentSrc || el.src, location.href).origin !== location.origin) return;
+    const w = el.naturalWidth, h = el.naturalHeight;
     if (!w || !h) return;
     const k = (cs.objectFit === "contain" ? Math.min : Math.max)(r.width / w, r.height / h);
     const dw = cs.objectFit === "fill" ? r.width : w * k, dh = cs.objectFit === "fill" ? r.height : h * k;
     ctx.save();
     box(r, parseFloat(cs.borderTopLeftRadius) || 0);
     ctx.clip();
-    ctx.drawImage(el as HTMLImageElement, r.left + (r.width - dw) / 2, r.top + (r.height - dh) / 2, dw, dh);
+    ctx.drawImage(el, r.left + (r.width - dw) / 2, r.top + (r.height - dh) / 2, dw, dh);
     const grey = parseFloat(cs.filter.match(/grayscale\(([\d.]+)/)?.[1] ?? "0");
     if (grey > 0.02) {
       ctx.globalCompositeOperation = "saturation";
@@ -166,48 +157,6 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
       ctx.fillRect(r.left, r.top, r.width, r.height);
     }
     ctx.restore();
-  };
-  const paintSvg = (svg: SVGSVGElement, r: DOMRect) => {
-    const zoom = svg.clientWidth ? r.width / svg.clientWidth : 1;
-    for (const n of svg.querySelectorAll<SVGGeometryElement>("path, rect, circle, ellipse, line, polyline")) {
-      if (n.closest("defs, mask, clipPath")) continue;
-      const cs = styleOf(n);
-      const alpha = parseFloat(cs.opacity);
-      const m = n.getCTM();
-      if (!m || !alpha || cs.visibility === "hidden") continue;
-      const fill = clear(cs.fill) || cs.fill === "none" || cs.fill.startsWith("url") ? "" : cs.fill;
-      const line = clear(cs.stroke) || cs.stroke === "none" || cs.stroke.startsWith("url") ? "" : cs.stroke;
-      if (!fill && !line) continue;
-      let path: Path2D;
-      if (n.tagName === "path") path = new Path2D(n.getAttribute("d") ?? "");
-      else {
-        const b = n.getBBox();
-        path = new Path2D();
-        if (n.tagName === "rect") path.roundRect(b.x, b.y, b.width, b.height, Math.min(parseFloat(cs.rx) || 0, b.width / 2, b.height / 2));
-        else if (n.tagName === "circle" || n.tagName === "ellipse") path.ellipse(b.x + b.width / 2, b.y + b.height / 2, b.width / 2, b.height / 2, 0, 0, Math.PI * 2);
-        else { path.moveTo(b.x, b.y); path.lineTo(b.x + b.width, b.y + b.height); }
-      }
-      ctx.save();
-      ctx.globalAlpha *= alpha;
-      ctx.translate(r.left, r.top);
-      ctx.scale(zoom, zoom);
-      ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
-      if (line) {
-        const fixed = cs.vectorEffect === "non-scaling-stroke" ? 1 / (Math.hypot(m.a, m.b) || 1) : 1;
-        const own = Number(n.getAttribute("pathLength"));
-        const unit = own ? n.getTotalLength() / own : fixed;
-        ctx.strokeStyle = line;
-        ctx.lineWidth = parseFloat(cs.strokeWidth) * fixed;
-        ctx.lineCap = cs.strokeLinecap as CanvasLineCap;
-        const dash = cs.strokeDasharray === "none" ? [] : cs.strokeDasharray.split(/[ ,]+/).map((v) => parseFloat(v) * unit);
-        if (dash.length && !dash[0]) { ctx.restore(); continue; }
-        ctx.setLineDash(dash);
-        ctx.lineDashOffset = parseFloat(cs.strokeDashoffset) * unit || 0;
-        ctx.stroke(path);
-      }
-      ctx.restore();
-    }
   };
   const spacing = "letterSpacing" in ctx;
   /** Word positions of a text node, measured once and kept relative to its element. */
@@ -243,26 +192,24 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
     ctx.restore();
   };
 
+  let inked = false; // did this frame draw anything besides the plain background?
   const paint = (el: HTMLElement, bar: DOMRect) => {
     const r = el.getBoundingClientRect();
     if (r.bottom < bar.top - 4 || r.top > bar.bottom + 4 || r.right < bar.left || r.left > bar.right) return;
     const cs = styleOf(el);
     if (cs.visibility === "hidden") return;
-    if (el.matches("canvas, video, .marquee__track, .lumi")) busy = true;
     const own = stateOf(el);
     if (own.alpha < 0.02) return;
     const radius = cs.borderTopLeftRadius.endsWith("%") ? r.width / 2 : parseFloat(cs.borderTopLeftRadius) || 0;
     enter({ alpha: own.alpha, clips: stateOf(el.parentElement).clips });
-    if (el.tagName.toLowerCase() === "svg") { paintSvg(el as unknown as SVGSVGElement, r); ctx.restore(); return; }
-    if (!clear(cs.backgroundColor)) { ctx.fillStyle = cs.backgroundColor; box(r, radius); ctx.fill(); }
-    if (el.classList.contains("bg-grid-global")) paintGrid(cs, r);
-    else if (cs.backgroundImage !== "none" && cs.webkitBackgroundClip !== "text") paintGradient(cs.backgroundImage, r, radius);
-    if (/^(IMG|CANVAS|VIDEO)$/.test(el.tagName)) paintImage(el, r, cs);
+    if (!clear(cs.backgroundColor)) { ctx.fillStyle = cs.backgroundColor; box(r, radius); ctx.fill(); inked = true; }
+    if (cs.backgroundImage !== "none" && cs.webkitBackgroundClip !== "text") { paintGradient(cs.backgroundImage, r, radius); inked = true; }
+    if (el instanceof HTMLImageElement) { paintImage(el, r, cs); inked = true; }
     const edge = parseFloat(cs.borderTopWidth);
-    if (edge && cs.borderTopStyle !== "none" && !clear(cs.borderTopColor)) {
+    if (edge && cs.borderTopStyle === "solid" && !clear(cs.borderTopColor)) {
+      inked = true;
       ctx.strokeStyle = cs.borderTopColor;
       ctx.lineWidth = edge;
-      ctx.setLineDash(cs.borderTopStyle === "dashed" ? [edge * 3, edge * 3] : []);
       if (parseFloat(cs.borderLeftWidth)) box(r, radius, edge / 2);
       else { ctx.beginPath(); ctx.moveTo(r.left, r.top + edge / 2); ctx.lineTo(r.right, r.top + edge / 2); }
       ctx.stroke();
@@ -271,32 +218,37 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
     let open = false;
     for (const t of el.childNodes) {
       if (t.nodeType !== Node.TEXT_NODE || !(t as Text).data.trim()) continue;
-      if (!open) { enter(own); open = true; }
+      if (!open) { enter(own); open = inked = true; }
       paintText(t as Text, el, r, cs, el.offsetWidth ? r.width / el.offsetWidth : 1);
     }
     if (open) ctx.restore();
   };
 
-  let busy = false;
-  let raf = 0, awakeUntil = 0, last = 0, stopped = false;
-  const wake = () => { awakeUntil = performance.now() + 700; };
+  let shown = ""; // the empty picture that is on screen now, if it is an empty one
+  let raf = 0, awakeUntil = performance.now() + 7000, stopped = false;
+  const wake = () => {
+    awakeUntil = Math.max(awakeUntil, performance.now() + SETTLE_MS);
+    if (!raf && !stopped) raf = requestAnimationFrame(frame);
+  };
   const frame = (now: number) => {
+    raf = now < awakeUntil && !stopped ? requestAnimationFrame(frame) : 0; // still page: no work at all
     if (stopped) return;
-    raf = requestAnimationFrame(frame);
-    if (now > awakeUntil && now - last < (busy ? BUSY_MS : IDLE_MS)) return;
-    last = now;
     const bar = host.getBoundingClientRect();
     if (!bar.width || bar.bottom <= 0) return;
     const dpr = Math.min(1.5, window.devicePixelRatio || 1); // the lens softens it anyway
     const w = Math.round(bar.width * dpr), h = Math.round(bar.height * dpr);
-    if (pic.width !== w || pic.height !== h) { pic.width = out.width = w; pic.height = out.height = h; }
+    if (pic.width !== w || pic.height !== h) { pic.width = out.width = w; pic.height = out.height = h; shown = ""; }
     ctx.setTransform(dpr, 0, 0, dpr, -bar.left * dpr, -bar.top * dpr);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = [document.body, document.documentElement].map((e) => styleOf(e).backgroundColor).find((c) => !clear(c)) ?? "#050505";
+    const plain = [document.body, document.documentElement].map((e) => styleOf(e).backgroundColor).find((c) => !clear(c)) ?? "#050505";
+    ctx.fillStyle = plain;
     ctx.fillRect(bar.left, bar.top, bar.width, bar.height);
     states = new Map();
-    busy = false;
+    inked = false;
     for (const el of list) if (el.isConnected) paint(el, bar);
+    const empty = inked ? "" : `${w}x${h} ${plain}`;
+    if (empty && empty === shown) return; // nothing behind the bar, same as before
+    shown = empty;
     gl.viewport(0, 0, w, h);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
     gl.uniform2f(uSize, bar.width, bar.height);
@@ -306,10 +258,13 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
   };
 
   watch();
-  mo.observe(page, { childList: true, subtree: true });
+  mo.observe(page, { childList: true, characterData: true, subtree: true });
+  const theme = new MutationObserver(wake);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  page.addEventListener("load", wake, true); // images that finish loading
   window.addEventListener("scroll", wake, { passive: true });
   window.addEventListener("resize", later);
-  document.fonts?.ready.then(() => { texts = new WeakMap(); });
+  document.fonts?.ready.then(() => { texts = new WeakMap(); wake(); });
   raf = requestAnimationFrame(frame);
   return () => {
     stopped = true;
@@ -317,6 +272,8 @@ export function startGlassMirror(host: HTMLElement, out: HTMLCanvasElement): (()
     clearTimeout(rewatch);
     io?.disconnect();
     mo.disconnect();
+    theme.disconnect();
+    page.removeEventListener("load", wake, true);
     window.removeEventListener("scroll", wake);
     window.removeEventListener("resize", later);
   };
