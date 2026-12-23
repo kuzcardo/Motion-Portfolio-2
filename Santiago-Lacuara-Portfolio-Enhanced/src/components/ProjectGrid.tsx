@@ -322,7 +322,7 @@ export default function ProjectGrid() {
                             key={videoId}
                             className={`${isHorizontal ? `aspect-video col-span-2 md:col-span-3 ${lone ? 'lg:col-span-4' : 'lg:col-span-2'}` : 'aspect-[9/16]'} rounded-xl overflow-hidden bg-[#111] border border-white/5 relative group`}
                           >
-                            <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} onFull={isMobile ? setFullId : undefined} />
+                            <LiteYouTube id={videoId} title={fileTitles[videoId] ?? `${selectedProject.title} video ${idx + 1}`} wide={lone} onFull={isMobile ? setFullId : undefined} />
                           </div>
                         );
                       })}
@@ -468,7 +468,7 @@ function StackCard({
 
 // Lightweight YouTube embed: shows the thumbnail + play button and only loads the
 // real player when clicked. Opening a style with 18 videos no longer loads 18 players.
-function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: string | number; onFull?: (id: string) => void }) {
+function LiteYouTube({ id, title, wide, onFull }: { id: string; title: string; wide?: boolean; key?: string | number; onFull?: (id: string) => void }) {
   const [play, setPlay] = useState(false);
   if (play) {
     return (
@@ -498,7 +498,10 @@ function LiteYouTube({ id, title, onFull }: { id: string; title: string; key?: s
       className="cursor-grow group/yt absolute inset-0 w-full h-full"
     >
       <img
-        src={posterOf(id)}
+        // a full-width tile needs the large YouTube thumbnail; the small one looks blurry
+        src={wide ? posterOf(id).replace("hqdefault", "maxresdefault") : posterOf(id)}
+        // YouTube answers with a 120px grey placeholder when a video has no large thumbnail
+        onLoad={(e) => { if (wide && e.currentTarget.naturalWidth <= 120) e.currentTarget.src = posterOf(id); }}
         alt=""
         loading="lazy"
         decoding="async"
