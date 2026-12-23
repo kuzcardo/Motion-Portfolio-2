@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useLanguage } from "../context/LanguageContext";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
+import LiquidGlass from "./LiquidGlass";
 
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
@@ -153,11 +154,8 @@ export default function Navbar() {
         className="fixed top-4 md:top-8 left-0 right-0 z-[100] px-4 md:px-8 mx-auto max-w-screen-xl pointer-events-none will-change-transform"
       >
         {/* Desktop Navbar (lg and up) */}
-        <div className="hidden lg:flex relative overflow-hidden rounded-full px-14 py-6 liquid-glass items-center justify-between pointer-events-auto">
-          {/* Liquid Glow Effect */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="nav-glow absolute -top-1/2 -left-1/2 w-full h-full rounded-full" />
-          </div>
+        <div className="hidden lg:flex relative rounded-full px-14 py-6 nav-glass items-center justify-between pointer-events-auto">
+          <LiquidGlass />
 
           {/* Brand Text with Stagger */}
           <a href="#" className="relative z-10 flex-1">
@@ -166,7 +164,7 @@ export default function Navbar() {
               variants={brandVariants}
               initial="hidden"
               animate="visible"
-              className="text-[13px] font-light tracking-[0.3em] uppercase flex flex-wrap"
+              className="text-[13px] font-normal tracking-[0.3em] uppercase flex flex-wrap"
             >
               {/* letters animate in, but each word stays together so it never breaks mid-word */}
               {brandText.split(" ").map((word, w, all) => (
@@ -183,7 +181,7 @@ export default function Navbar() {
           </a>
           
           {/* Nav Links with Position Animation */}
-          <div className="flex items-center justify-center gap-12 text-[11px] font-light uppercase tracking-[0.4em] overflow-hidden py-1 relative z-10 flex-none">
+          <div className="flex items-center justify-center gap-12 text-[11px] font-medium uppercase tracking-[0.4em] overflow-hidden py-1 relative z-10 flex-none">
             {['about', 'portfolio', 'contact'].map((key, i) => {
               const sec = key === 'portfolio' ? 'work' : key;
               const isActive = active === sec;
@@ -196,7 +194,7 @@ export default function Navbar() {
                   animate="visible"
                   href={`#${sec}`}
                   className="cursor-grow transition-colors"
-                  style={{ color: isActive ? 'var(--accent-ink)' : undefined, opacity: isActive ? 1 : 0.7 }}
+                  style={{ color: isActive ? 'var(--accent-ink)' : undefined, opacity: isActive ? 1 : 0.9 }}
                 >
                   {t(`nav.${key}`)}
                 </motion.a>
@@ -251,10 +249,11 @@ export default function Navbar() {
         >
           <button
             onClick={() => setIsMenuOpen(true)}
-            className="liquid-glass p-4 rounded-full border border-white/10 shadow-lg text-white hover:bg-white/10 transition-colors"
+            className="nav-glass relative p-4 rounded-full text-white"
             aria-label="Open Menu"
           >
-            <Menu size={20} />
+            <LiquidGlass />
+            <Menu size={20} className="relative" />
           </button>
         </motion.div>
       </motion.nav>
