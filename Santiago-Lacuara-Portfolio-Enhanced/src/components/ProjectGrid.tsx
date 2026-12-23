@@ -155,6 +155,7 @@ export default function ProjectGrid() {
   const stackRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
   const isMobile = useIsMobile();
+  const cols = useCols();
   const [metrics, setMetrics] = useState({ top: 0, slot: 1 });
   useEffect(() => {
     const measure = () => {
@@ -317,6 +318,11 @@ export default function ProjectGrid() {
                 const shape: Orient = (orient === "h" && !allH.length) || (orient === "v" && !allV.length) ? "all" : orient;
                 const horiz = shape === "v" ? [] : allH;
                 const vert = shape === "h" ? [] : allV;
+                // Social Media goes newest first: the horizontals wait until the vertical videos newer
+                // than them have passed, always after a full row so the grid has no holes
+                const newer = vids.findIndex(isH);
+                const at = selectedProject.subs && horiz.length && vert.length
+                  ? Math.min(Math.ceil(newer / cols), Math.floor(vert.length / cols)) * cols : 0;
                 return (
                   <>
                     {vids.length > 0 && (
@@ -328,10 +334,10 @@ export default function ProjectGrid() {
                           {t('projects.soon')}
                         </div>
                       )}
-                      {/* horizontals first so rows stay clean; verticals after */}
-                      {[...horiz, ...vert].map((videoId, idx) => {
+                      {/* horizontals together so rows stay clean: first, or in their place by date */}
+                      {[...vert.slice(0, at), ...horiz, ...vert.slice(at)].map((videoId, idx) => {
                         const isHorizontal = isH(videoId);
-                        const lone = isHorizontal && horiz.length % 2 === 1 && idx === horiz.length - 1;
+                        const lone = isHorizontal && horiz.length % 2 === 1 && videoId === horiz[horiz.length - 1];
                         return (
                           <div
                             key={videoId}
@@ -481,6 +487,18 @@ function StackCard({
       </motion.div>
     </div>
   );
+}
+
+/** Columns of the video grid: grid-cols-2 md:grid-cols-3 lg:grid-cols-4. */
+function useCols() {
+  const read = () => (window.matchMedia("(min-width: 1024px)").matches ? 4 : window.matchMedia("(min-width: 768px)").matches ? 3 : 2);
+  const [cols, setCols] = useState(read);
+  useEffect(() => {
+    const on = () => setCols(read());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  return cols;
 }
 
 // Lightweight YouTube embed: shows the thumbnail + play button and only loads the

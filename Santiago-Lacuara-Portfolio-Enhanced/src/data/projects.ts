@@ -17,10 +17,53 @@ export interface SubCategory { key: string; title: { en: string; es: string }; v
 
 const uniq = (...lists: string[][]) => [...new Set(lists.flat())];
 
+// Social Media: [video, date, tabs]. The page sorts it by date, newest first: to add a video, add a line.
+const SOCIAL: [id: string, date: string, ...tabs: string[]][] = [
+  ["/videos/magallanes-y-drake.mp4", "2026-12-23T19:28", "narrative"],
+  ["/videos/la-bomba-del-zar.mp4", "2026-12-23T19:22", "narrative"],
+  ["/videos/el-palo-que-midio-la-tierra.mp4", "2026-12-23T19:20", "narrative"],
+  ["/videos/amores-prohibidos.mp4", "2026-12-23T16:30", "narrative"],
+  ["/videos/apples-new-ceo.mp4", "2026-12-23T16:20", "narrative"],
+  ["/videos/tres-anos-de-milei.mp4", "2026-12-23T16:14", "narrative"],
+  ["/videos/galaxy-s26-ultra.mp4", "2026-12-23T15:51", "ads"],
+  ["/videos/la-luz-de-la-luna.mp4", "2026-12-23T15:27", "narrative"],
+  ["Ve4P_4IE6ug", "2026-12-16", "narrative"],
+  ["SloaggIpNEI", "2026-12-09T15:00", "narrative"],
+  ["eHEoG_OARIE", "2026-12-09T10:00", "narrative"],
+  ["7o-OslG00po", "2026-12-08T21:00", "narrative"],
+  ["S00uE7onk0s", "2026-12-08T19:00", "narrative"],
+  ["eo6fX_9n2dQ", "2026-12-08T17:00", "narrative"],
+  ["-dff63avEx8", "2026-12-01", "narrative"],
+  ["BHAjy1JD5ZM", "2026-11-26", "ai", "narrative"],
+  ["BXKrqcyz-pk", "2026-11-25T17:59", "ai", "narrative"],
+  ["U57Bh14GLQk", "2026-11-25T17:41", "ai", "narrative"],
+  ["VOx9DeAi1rg", "2026-11-25T17:08", "ai", "narrative"],
+  ["FNh6MTrWGWc", "2026-11-25T17:07", "ai", "narrative"],
+  ["ictQAlYS0MU", "2026-11-25T16:27", "ai", "narrative"],
+  ["U6O9YYA4-3c", "2026-10-07T14:13", "ads", "ai"],
+  ["A8VsAxeQFkI", "2026-10-07T14:12", "ai"],
+  ["LfhWfHBPOMU", "2026-10-07T14:11", "ai"],
+  ["ZsfVYNSwr4A", "2026-08-30T14:32", "ai"],
+  ["rmQQdkXtuTE", "2026-08-30T14:30", "ads", "ai"],
+  ["c8RDT3T0qNY", "2026-08-11", "ads", "ai"],
+  ["6-GJIqHH7wg", "2026-07-05", "ai", "narrative"],
+  ["rYUx7LVM_iw", "2026-05-03", "narrative"],
+  ["YrATij0ilZY", "2026-04-13", "ads"],
+  ["sgKGJz_Nrbw", "2026-04-11", "ads"],
+  ["3BxmxXZetrQ", "2026-04-10T15:03", "ads"],
+  ["ZFhZstN-gV0", "2026-04-10T14:55", "narrative"],
+  ["Sq8HyEhXAYM", "2026-04-10T14:54", "narrative"],
+  ["ScWMtJoviDk", "2026-04-10T13:43", "ads"],
+  ["_vw2Ws0V5k8", "2026-04-10T13:42", "ads"],
+  ["WhpoBDGP3Nc", "2026-04-10T13:41", "ads"],
+];
+const social = [...SOCIAL].sort((a, b) => b[1].localeCompare(a[1]));
+const inTab = (key: string) => social.filter(([, , ...tabs]) => tabs.includes(key)).map(([id]) => id);
+
 const SOCIAL_SUBS: SubCategory[] = [
-  { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["/videos/galaxy-s26-ultra.mp4", "3BxmxXZetrQ", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
-  { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"] },
-  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["/videos/el-palo-que-midio-la-tierra.mp4", "/videos/magallanes-y-drake.mp4", "/videos/la-bomba-del-zar.mp4", "/videos/amores-prohibidos.mp4", "/videos/tres-anos-de-milei.mp4", "/videos/apples-new-ceo.mp4", "/videos/la-luz-de-la-luna.mp4", "ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
+  { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: inTab("ads") },
+  { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: inTab("ai") },
+  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: inTab("narrative") },
 ];
 
 export const projects: Project[] = [
@@ -31,7 +74,7 @@ export const projects: Project[] = [
     image: "/covers/social-media.webp",
     // three former styles merged; a video can sit in two tabs but "All" shows it once
     subs: SOCIAL_SUBS,
-    videos: uniq(...SOCIAL_SUBS.map((x) => x.videos)),
+    videos: social.map(([id]) => id),
   },
   {
     id: 7,
@@ -122,7 +165,7 @@ export const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk
 // and the poster is the same name in .jpg
 export const isFile = (id: string) => id.startsWith("/");
 // YouTube videos with their own cover here (public/covers/<id>.jpg): on YouTube they only have an automatic frame
-const ownCovers = new Set(["3BxmxXZetrQ", "6-GJIqHH7wg", "A8VsAxeQFkI", "LfhWfHBPOMU", "ScWMtJoviDk", "Sq8HyEhXAYM", "U6O9YYA4-3c", "WhpoBDGP3Nc", "YrATij0ilZY", "ZFhZstN-gV0", "ZsfVYNSwr4A", "_vw2Ws0V5k8", "ai-gen.", "c8RDT3T0qNY", "dynamic.", "eo6fX_9n2dQ", "kinetic.", "logo-animation.", "long-form.", "minimalist.", "motion-narrative.", "rYUx7LVM_iw", "rmQQdkXtuTE", "sgKGJz_Nrbw", "social-media.", "ux-ui."]);
+const ownCovers = new Set(["3BxmxXZetrQ", "6-GJIqHH7wg", "A8VsAxeQFkI", "LfhWfHBPOMU", "ScWMtJoviDk", "Sq8HyEhXAYM", "U6O9YYA4-3c", "WhpoBDGP3Nc", "YrATij0ilZY", "ZFhZstN-gV0", "ZsfVYNSwr4A", "_vw2Ws0V5k8", "c8RDT3T0qNY", "eo6fX_9n2dQ", "rYUx7LVM_iw", "rmQQdkXtuTE", "sgKGJz_Nrbw"]);
 export const posterOf = (id: string) =>
   isFile(id) ? id.replace(/\.mp4$/, ".jpg") : ownCovers.has(id) ? `/covers/${id}.jpg` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 // Photos inside these videos whose licence asks for a credit
