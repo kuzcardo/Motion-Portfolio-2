@@ -20,7 +20,7 @@ const uniq = (...lists: string[][]) => [...new Set(lists.flat())];
 const SOCIAL_SUBS: SubCategory[] = [
   { key: "ads", title: { en: "Commercials", es: "Comerciales" }, videos: ["/videos/galaxy-s26-ultra.mp4", "3BxmxXZetrQ", "WhpoBDGP3Nc", "_vw2Ws0V5k8", "ScWMtJoviDk", "sgKGJz_Nrbw", "YrATij0ilZY", "c8RDT3T0qNY", "rmQQdkXtuTE", "U6O9YYA4-3c"] },
   { key: "ai", title: { en: "AI Gen", es: "Generado con IA" }, videos: ["ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "6-GJIqHH7wg", "c8RDT3T0qNY", "rmQQdkXtuTE", "ZsfVYNSwr4A", "LfhWfHBPOMU", "A8VsAxeQFkI", "U6O9YYA4-3c"] },
-  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["/videos/tres-anos-de-milei.mp4", "/videos/apples-new-ceo.mp4", "/videos/la-luz-de-la-luna.mp4", "ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
+  { key: "narrative", title: { en: "Narrative & Explainers", es: "Narrativa y Explainers" }, videos: ["/videos/el-palo-que-midio-la-tierra.mp4", "/videos/magallanes-y-drake.mp4", "/videos/la-bomba-del-zar.mp4", "/videos/amores-prohibidos.mp4", "/videos/tres-anos-de-milei.mp4", "/videos/apples-new-ceo.mp4", "/videos/la-luz-de-la-luna.mp4", "ictQAlYS0MU", "FNh6MTrWGWc", "VOx9DeAi1rg", "U57Bh14GLQk", "BXKrqcyz-pk", "BHAjy1JD5ZM", "Sq8HyEhXAYM", "ZFhZstN-gV0", "rYUx7LVM_iw", "6-GJIqHH7wg", "-dff63avEx8", "eo6fX_9n2dQ", "S00uE7onk0s", "7o-OslG00po", "eHEoG_OARIE", "SloaggIpNEI", "Ve4P_4IE6ug"] },
 ];
 
 export const projects: Project[] = [
@@ -125,6 +125,12 @@ export const isFile = (id: string) => id.startsWith("/");
 const ownCovers = new Set(["3BxmxXZetrQ", "6-GJIqHH7wg", "A8VsAxeQFkI", "LfhWfHBPOMU", "ScWMtJoviDk", "Sq8HyEhXAYM", "U6O9YYA4-3c", "WhpoBDGP3Nc", "YrATij0ilZY", "ZFhZstN-gV0", "ZsfVYNSwr4A", "_vw2Ws0V5k8", "ai-gen.", "c8RDT3T0qNY", "dynamic.", "eo6fX_9n2dQ", "kinetic.", "logo-animation.", "long-form.", "minimalist.", "motion-narrative.", "rYUx7LVM_iw", "rmQQdkXtuTE", "sgKGJz_Nrbw", "social-media.", "ux-ui."]);
 export const posterOf = (id: string) =>
   isFile(id) ? id.replace(/\.mp4$/, ".jpg") : ownCovers.has(id) ? `/covers/${id}.jpg` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+// Photos inside these videos whose licence asks for a credit
+export const photoCredits: Record<string, string> = {
+  "/videos/tres-anos-de-milei.mp4": "Foto: Gobierno Argentino, CC BY 4.0 (editada)",
+  "/videos/apples-new-ceo.mp4": "Photo: © European Union 2026 – Source: EP",
+  "/videos/amores-prohibidos.mp4": "Foto: Anderseidesvik, CC BY-SA 4.0 (editada)",
+};
 export const fileTitles: Record<string, string> = {
   "/videos/spotify-saas-horizontal.mp4": "Spotify SaaS (horizontal)",
   "/videos/spotify-saas-vertical.mp4": "Spotify SaaS (vertical)",
@@ -138,6 +144,10 @@ export const fileTitles: Record<string, string> = {
   "/videos/clickup-saas-vertical.mp4": "ClickUp SaaS (vertical)",
   "/videos/oscar-health-saas.mp4": "Oscar Health SaaS",
   "/videos/type-beat.mp4": "Type Beat",
+  "/videos/el-palo-que-midio-la-tierra.mp4": "El palo que midió la Tierra",
+  "/videos/magallanes-y-drake.mp4": "Magallanes y Drake",
+  "/videos/la-bomba-del-zar.mp4": "La Bomba del Zar",
+  "/videos/amores-prohibidos.mp4": "Jensen Huang: amores prohibidos",
   "/videos/tres-anos-de-milei.mp4": "Tres años de Milei",
   "/videos/apples-new-ceo.mp4": "Apple's New CEO",
   "/videos/galaxy-s26-ultra.mp4": "Galaxy S26 Ultra",

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Maximize, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import PhotoCredit from "./PhotoCredit";
 import { fileTitles, isFile, posterOf } from "../data/projects";
 import titles from "../data/video-titles.json";
 import ShareButton from "./ShareButton";
@@ -51,6 +52,7 @@ export default function FullPlayer({ id, horizontal, shared, onClose }: {
               allowFullScreen
             />
           )}
+          <PhotoCredit id={id} />
         </div>
       </motion.div>
       {file && <ControlBar video={video} es={es} />}

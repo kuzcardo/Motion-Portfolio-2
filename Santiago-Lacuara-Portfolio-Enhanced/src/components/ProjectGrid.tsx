@@ -6,6 +6,7 @@ import FullPlayer from "./FullPlayer";
 import { popPlayer, pushPlayer } from "./playerHistory";
 import ShareButton from "./ShareButton";
 import RivePiece, { type RiveSpec } from "./RivePiece";
+import PhotoCredit from "./PhotoCredit";
 import { projects, horizontalIds, horizontalByDefault, isFile, posterOf, fileTitles, shareKey, type Project } from "../data/projects";
 
 // Description + tools shown on the right side of each card
@@ -489,6 +490,7 @@ function LiteYouTube({ id, title, wide, onFull }: { id: string; title: string; w
   if (play) {
     return (
       <>
+      <PhotoCredit id={id} />
       {isFile(id) ? <FileVideo src={id} title={title} /> : (
       <iframe
         className="absolute inset-0 w-full h-full"
