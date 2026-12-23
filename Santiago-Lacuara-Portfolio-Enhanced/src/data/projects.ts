@@ -88,7 +88,7 @@ export const projects: Project[] = [
     title: "Kinetic Typography",
     category: "Typography",
     image: "/covers/kinetic.webp",
-    videos: ["/videos/type-beat.mp4", "/videos/flower-in-a-hurricane.mp4", "Rc0yG9p9-ns", "PpMRNkPnA6o", "LuYrlKh2_Lo"]
+    videos: ["/videos/type-beat.mp4", "/videos/flower-in-a-hurricane.mp4", "/videos/irresponsables.mp4", "Rc0yG9p9-ns", "PpMRNkPnA6o", "LuYrlKh2_Lo"]
   },
   {
     id: 3,
@@ -135,6 +135,7 @@ export const fileTitles: Record<string, string> = {
   "/videos/clickup-saas-vertical.mp4": "ClickUp SaaS (vertical)",
   "/videos/type-beat.mp4": "Type Beat",
   "/videos/flower-in-a-hurricane.mp4": "Flower in a Hurricane",
+  "/videos/irresponsables.mp4": "Irresponsables",
 };
 
 // Share links point to the portfolio, not to YouTube: /v/<key> opens the style with that video on top.
