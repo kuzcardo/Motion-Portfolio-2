@@ -5,6 +5,8 @@ import Timeline from "./Timeline";
 import AboutPhoto from "./AboutPhoto";
 import ReelButton from "./ReelButton";
 import Lumi from "./Lumi";
+import TopVideos from "./TopVideos";
+import Software from "./Software";
 
 // Hero halo entrance timing (seconds). The pulse fires when the scale peaks.
 const HALO_DELAY = 1.6;          // the intro loader slides away at 1.1–1.8s; start as the center clears
@@ -166,6 +168,8 @@ export default function HeroAboutSection() {
         </motion.div>
       </section>
 
+      <TopVideos />
+
       {/* ===================== ABOUT ===================== */}
       <section id="about" className="relative py-24 md:py-40 px-6 md:px-12 overflow-hidden">
         <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 items-center">
@@ -187,6 +191,9 @@ export default function HeroAboutSection() {
             </div>
           </motion.div>
         </div>
+
+        {/* Software and level */}
+        <Software />
 
         {/* Career timeline */}
         <Timeline />

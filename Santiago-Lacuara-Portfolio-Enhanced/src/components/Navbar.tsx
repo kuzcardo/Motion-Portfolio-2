@@ -36,7 +36,7 @@ export default function Navbar() {
 
   // Highlight the nav link of the section currently in view
   useEffect(() => {
-    const ids = ["about", "work", "contact"];
+    const ids = ["top", "about", "work", "contact"];
     const obs = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
       { rootMargin: "-45% 0px -50% 0px" }

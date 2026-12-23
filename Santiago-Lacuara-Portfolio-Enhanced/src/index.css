@@ -921,3 +921,59 @@ html.theme-light .orient { background: rgba(0,0,0,.04); border-color: rgba(0,0,0
 html.theme-light .orient__opt { color: rgba(0,0,0,.65); }
 html.theme-light .orient__opt:hover:not(:disabled) { color: #1a1612; }
 html.theme-light .orient__opt.is-on { color: #1a1612; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+
+/* My Current Top 3 */
+.top-list { display: flex; flex-direction: column; gap: 36px; }
+.top-frame { position: relative; aspect-ratio: var(--r); }
+.top-card, .top-empty { position: absolute; inset: 0; border-radius: 20px; }
+.top-card { overflow: hidden; width: 100%; background: #000; cursor: pointer; }
+.top-card img, .top-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.top-card:focus-visible { outline: 2px solid #E9B872; outline-offset: 4px; }
+.top-card__play { position: absolute; left: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding-left: 3px; border-radius: 50%; color: #1a1612; background: #E9B872; transition: transform .3s; }
+.top-card:hover .top-card__play { transform: scale(1.1); }
+.top-empty { display: grid; place-items: center; background: rgba(255,255,255,.02); }
+.top-empty b { font-size: clamp(90px, 14vw, 180px); line-height: 1; font-weight: 700; }
+#top h2, .top-empty b { font-variant-numeric: lining-nums; }
+@media (max-width: 767px) { .top-frame.is-empty { aspect-ratio: 16 / 9; } }
+.top-name { display: flex; gap: 14px; margin-top: 16px; font-size: 14px; }
+@media (min-width: 768px) {
+  .top-list { flex-direction: row; gap: 24px; max-width: calc(var(--sum) * 560px + 48px); margin-inline: auto; }
+  .top-list > li { flex: var(--r) 1 0; min-width: 0; }
+}
+
+/* Software levels */
+.soft-list { display: grid; gap: 30px 72px; }
+@media (min-width: 768px) { .soft-list { grid-template-columns: 1fr 1fr; gap: 40px 72px; } }
+.soft { position: relative; align-self: end; }
+.soft--main { padding: 22px 20px; border-radius: 20px; background: rgba(233,184,114,.05); }
+.soft--main .tl-card__stroke rect { stroke: rgba(233,184,114,.6); }
+.soft__head { display: flex; align-items: center; gap: 14px; }
+.soft__logos { display: flex; flex: none; gap: 5px; }
+.soft-logo { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.soft-logo svg { width: 60%; height: 60%; }
+.soft-logo .soft-logo__full { width: 100%; height: 100%; }
+.soft__name { flex: 1; min-width: 0; font-size: 16px; line-height: 1.3; font-weight: 500; }
+.soft__level { flex: none; font-size: 13px; color: var(--accent-ink); }
+.soft__bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 14px; }
+.soft__bar > span { height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.12); }
+.soft__bar i { display: block; height: 100%; background: #E9B872; transform-origin: left; }
+.soft__name small { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 400; color: var(--accent-ink); }
+.soft--main .soft-logo { width: 56px; height: 56px; border-radius: 14px; }
+.soft--main .soft__name { font-size: 22px; font-weight: 700; line-height: 1.15; }
+.soft--main .soft__bar > span { height: 8px; border-radius: 4px; }
+@media (min-width: 768px) {
+  .soft--main { grid-column: 1 / -1; padding: 32px; }
+  .soft--main .soft-logo { width: 72px; height: 72px; border-radius: 18px; }
+  .soft--main .soft__name { font-size: 32px; }
+  .soft--main .soft__level { font-size: 16px; }
+}
+@media (max-width: 767px) { .soft--group .soft__head { flex-wrap: wrap; } .soft--group .soft__logos { flex-basis: 100%; } }
+.soft-also { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 44px; font-size: 14px; }
+.soft-also > span:first-child { flex-basis: 100%; }
+.soft-also__item { display: flex; align-items: center; gap: 10px; }
+@media (min-width: 768px) { .soft-also > span:first-child { flex-basis: auto; } }
+html.theme-light .top-empty { background: rgba(255,252,246,.5); }
+html.theme-light .soft--main { background: rgba(255,252,246,.6); }
+html.theme-light .soft-logo { box-shadow: 0 0 0 1px rgba(60,40,15,.14); }
+html.theme-light .soft__bar > span { background: rgba(60,40,15,.13); }
+html.theme-light .soft__bar i { background: #B9792A; }

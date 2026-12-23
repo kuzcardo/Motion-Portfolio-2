@@ -39,7 +39,17 @@ const translations: Record<Language, Record<string, string>> = {
     'projects.soon': 'Coming soon',
     'timeline.label': 'Career',
     'timeline.title': 'Experience',
-    'timeline.now': 'Now'
+    'timeline.now': 'Now',
+    'top.label': 'Right Now',
+    'top.title': 'My Current Top 3',
+    'top.soon': 'Coming soon',
+    'soft.label': 'Toolkit',
+    'soft.title': 'Software',
+    'soft.main': 'My specialty',
+    'soft.also': 'Also in my workflow',
+    'soft.expert': 'Expert',
+    'soft.advanced': 'Advanced',
+    'soft.proficient': 'Proficient'
   },
   es: {
     'nav.brand': 'Estudio de Motion Graphics',
@@ -71,7 +81,17 @@ const translations: Record<Language, Record<string, string>> = {
     'projects.soon': 'Próximamente',
     'timeline.label': 'Trayectoria',
     'timeline.title': 'Experiencia',
-    'timeline.now': 'Actual'
+    'timeline.now': 'Actual',
+    'top.label': 'En este momento',
+    'top.title': 'Mi Top 3 Actual',
+    'top.soon': 'Próximamente',
+    'soft.label': 'Herramientas',
+    'soft.title': 'Software',
+    'soft.main': 'Mi especialidad',
+    'soft.also': 'También en mi flujo de trabajo',
+    'soft.expert': 'Experto',
+    'soft.advanced': 'Avanzado',
+    'soft.proficient': 'Sólido'
   }
 };
 

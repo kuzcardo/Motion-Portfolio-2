@@ -6,7 +6,7 @@ import { fileTitles, isFile, posterOf } from "../data/projects";
 import titles from "../data/video-titles.json";
 import ShareButton from "./ShareButton";
 
-const nameOf = (id: string) => fileTitles[id]?.replace(/ \((horizontal|vertical)\)$/, "") ?? (titles as Record<string, string>)[id] ?? "Video";
+export const nameOf = (id: string) => fileTitles[id]?.replace(/ \((horizontal|vertical)\)$/, "") ?? (titles as Record<string, string>)[id] ?? "Video";
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Phones, and share links on any screen. YouTube videos keep YouTube's controls; the ones
