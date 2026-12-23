@@ -32,10 +32,11 @@ async function make(id: string) {
   }
   const out = `public/og/${key}.jpg`;
   if (existsSync(out) && !redo.has(key)) return;
+  const own = posterOf(id).startsWith("/"); // the cover is in this project
   let src = `public${posterOf(id)}`;
   const vertical = !horizontalIds.has(id);
   let crop = "";
-  if (!isFile(id)) {
+  if (!own) {
     src = join(tmp, `${key}.jpg`);
     const yt = (name: string) => download(`https://i.ytimg.com/vi/${id}/${name}.jpg`, src);
     if (vertical && (await yt("oardefault"))) crop = "";

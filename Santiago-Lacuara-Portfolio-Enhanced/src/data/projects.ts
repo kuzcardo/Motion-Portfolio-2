@@ -121,7 +121,10 @@ export const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk
 // Videos hosted on the site (public/videos) instead of YouTube: the id is the file path,
 // and the poster is the same name in .jpg
 export const isFile = (id: string) => id.startsWith("/");
-export const posterOf = (id: string) => (isFile(id) ? id.replace(/\.mp4$/, ".jpg") : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+// YouTube videos with their own cover here (public/covers/<id>.jpg): on YouTube they only have an automatic frame
+const ownCovers = new Set(["3BxmxXZetrQ", "6-GJIqHH7wg", "A8VsAxeQFkI", "LfhWfHBPOMU", "ScWMtJoviDk", "Sq8HyEhXAYM", "U6O9YYA4-3c", "WhpoBDGP3Nc", "YrATij0ilZY", "ZFhZstN-gV0", "ZsfVYNSwr4A", "_vw2Ws0V5k8", "ai-gen.", "c8RDT3T0qNY", "dynamic.", "eo6fX_9n2dQ", "kinetic.", "logo-animation.", "long-form.", "minimalist.", "motion-narrative.", "rYUx7LVM_iw", "rmQQdkXtuTE", "sgKGJz_Nrbw", "social-media.", "ux-ui."]);
+export const posterOf = (id: string) =>
+  isFile(id) ? id.replace(/\.mp4$/, ".jpg") : ownCovers.has(id) ? `/covers/${id}.jpg` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const fileTitles: Record<string, string> = {
   "/videos/spotify-saas-horizontal.mp4": "Spotify SaaS (horizontal)",
   "/videos/spotify-saas-vertical.mp4": "Spotify SaaS (vertical)",
