@@ -39,8 +39,8 @@ function loadFile(src: string) {
   return files.get(src)!;
 }
 
-export default function RivePiece({ spec, lang, className = "", interactive = true }: {
-  spec: RiveSpec; lang: "en" | "es"; className?: string; interactive?: boolean; key?: string | number;
+export default function RivePiece({ spec, lang, className = "", interactive = true, playing = true }: {
+  spec: RiveSpec; lang: "en" | "es"; className?: string; interactive?: boolean; playing?: boolean; key?: string | number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const riveRef = useRef<any>(null);
@@ -86,6 +86,14 @@ export default function RivePiece({ spec, lang, className = "", interactive = tr
   }, [spec.key, interactive]);
 
   useEffect(() => { if (riveRef.current && ready) applyStrings(riveRef.current, spec, lang); }, [lang, ready]);
+
+  // a piece nobody can see stops drawing (it keeps its last frame)
+  useEffect(() => {
+    if (!ready || !riveRef.current) return;
+    if (playing) { riveRef.current.play(); return; }
+    const tmr = setTimeout(() => riveRef.current?.pause(), 700); // time for the first frame / the fade
+    return () => clearTimeout(tmr);
+  }, [playing, ready]);
 
   // touch screens have no hover: a tap toggles the hover-driven state instead
   const onPointerDown = (e: ReactPointerEvent) => {

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { startGlassMirror } from "./glassMirror";
 
 /** Only Chromium can bend what is behind an element (an SVG filter used as backdrop-filter).
- *  Safari and Firefox accept the CSS but draw nothing, so they keep the simpler glass in index.css.
+ *  Safari and Firefox accept the CSS but draw nothing, so there glassMirror.ts draws the bent picture.
  *  Every iPhone browser is Safari inside, and none of them says "Chrome/". */
 const canRefract = typeof navigator !== "undefined" && /Chrome\//.test(navigator.userAgent);
 
@@ -43,6 +44,8 @@ function lensMap(w: number, h: number) {
 export default function LiquidGlass() {
   const ref = useRef<HTMLDivElement>(null);
   const id = `glass-${useId().replace(/[^\w-]/g, "")}`;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [mirror, setMirror] = useState(false);
   const [lens, setLens] = useState<{ w: number; h: number; map: string } | null>(null);
 
   useEffect(() => {
@@ -57,6 +60,24 @@ export default function LiquidGlass() {
     ro.observe(el);
     build();
     return () => { clearTimeout(timer); ro.disconnect(); };
+  }, []);
+
+  // the other browsers: only while this bar is the one showing at this screen size
+  useEffect(() => {
+    const el = ref.current, out = canvas.current;
+    if (canRefract || !el || !out) return;
+    let stop: (() => void) | null = null;
+    const sync = () => {
+      const shown = el.offsetWidth > 0;
+      if (shown && !stop) { stop = startGlassMirror(el, out); setMirror(!!stop); }
+      else if (!shown && stop) { stop(); stop = null; }
+    };
+    const lost = () => { stop?.(); stop = null; ro.disconnect(); setMirror(false); }; // plain glass from index.css
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    out.addEventListener("webglcontextlost", lost);
+    sync();
+    return () => { ro.disconnect(); out.removeEventListener("webglcontextlost", lost); stop?.(); };
   }, []);
 
   const strength = lens ? Math.min(110, lens.h * 1.15) : 0;
@@ -83,8 +104,9 @@ export default function LiquidGlass() {
           </filter>
         </svg>
       )}
+      {!canRefract && <canvas ref={canvas} aria-hidden="true" className="glass-mirror" style={{ opacity: mirror ? 1 : 0 }} />}
       <div ref={ref} aria-hidden="true" className="glass-lens"
-        style={lens ? { backdropFilter: `url(#${id}) saturate(1.25)` } : undefined} />
+        style={mirror ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : lens ? { backdropFilter: `url(#${id}) saturate(1.25)` } : undefined} />
     </>
   );
 }

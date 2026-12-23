@@ -51,6 +51,13 @@ function AppContent() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Pause the looping animations of the sections that are not on screen.
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute("data-away", !e.isIntersecting)), { rootMargin: "80px" });
+    document.querySelectorAll("section, footer").forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div className="text-white relative">
       {/* Intro loader */}

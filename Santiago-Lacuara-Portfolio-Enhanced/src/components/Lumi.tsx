@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useSpring, useTransform, useAnimationControls } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform, useAnimationControls, useInView } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 
 /**
@@ -14,6 +14,7 @@ export default function Lumi({ delay = 0 }: { delay?: number }) {
   const uid = useId().replace(/:/g, "");
   const ref = useRef<SVGSVGElement>(null);
   const [reduce] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = !useInView(ref, { margin: "80px" }) || reduce; // out of view: no loops running
   const [hover, setHover] = useState(false);
   const [poked, setPoked] = useState(false);
   const orb = useAnimationControls();
@@ -60,7 +61,7 @@ export default function Lumi({ delay = 0 }: { delay?: number }) {
   };
 
   const g = (n: string) => `${n}-${uid}`;
-  const loop = (duration: number) => (reduce ? { duration: 0 } : { duration, repeat: Infinity, ease: "easeInOut" as const });
+  const loop = (duration: number) => (still ? { duration: 0 } : { duration, repeat: Infinity, ease: "easeInOut" as const });
 
   return (
     <motion.svg
@@ -93,15 +94,15 @@ export default function Lumi({ delay = 0 }: { delay?: number }) {
         <filter id={g("spark")} x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2" /></filter>
       </defs>
 
-      <motion.g animate={{ y: [0, -7, 0] }} transition={loop(4)}>
+      <motion.g animate={{ y: still ? 0 : [0, -7, 0] }} transition={loop(4)}>
         {/* breathing glow */}
         <motion.circle cx="100" cy="95" r="84" fill={`url(#${g("glow")})`}
-          animate={{ opacity: [0.75, 1, 0.75], scale: [0.96, 1.04, 0.96] }} transition={loop(4)}
+          animate={still ? { opacity: 0.75, scale: 0.96 } : { opacity: [0.75, 1, 0.75], scale: [0.96, 1.04, 0.96] }} transition={loop(4)}
           style={{ transformOrigin: "100px 95px" }} />
 
         {/* thin orbit ring with a spark going round */}
         <circle cx="100" cy="95" r="68" className="lumi__ring" />
-        <motion.g animate={reduce ? undefined : { rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }} style={{ transformOrigin: "100px 95px" }}>
+        <motion.g animate={{ rotate: still ? 0 : 360 }} transition={still ? { duration: 0 } : { duration: 8, repeat: Infinity, ease: "linear" }} style={{ transformOrigin: "100px 95px" }}>
           <circle cx="100" cy="27" r="5" fill="#F5D9A8" opacity="0.7" filter={`url(#${g("spark")})`} />
           <circle cx="100" cy="27" r="2" fill="#FFF4DE" />
         </motion.g>
@@ -136,8 +137,8 @@ export default function Lumi({ delay = 0 }: { delay?: number }) {
               {/* eyes: follow + blink + go big on poke */}
               <motion.g style={{ x: eyeX, y: eyeY }}>
                 <motion.g
-                  animate={{ scaleY: reduce ? 1 : [1, 1, 0.1, 1, 1] }}
-                  transition={reduce ? { duration: 0 } : { duration: 4.5, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity, ease: "easeInOut" }}
+                  animate={{ scaleY: still ? 1 : [1, 1, 0.1, 1, 1] }}
+                  transition={still ? { duration: 0 } : { duration: 4.5, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity, ease: "easeInOut" }}
                   style={{ transformOrigin: "100px 98px" }}
                 >
                   <motion.g animate={{ scale: poked ? 1.35 : 1 }} transition={{ type: "spring", stiffness: 400, damping: 14 }} style={{ transformOrigin: "100px 98px" }}>

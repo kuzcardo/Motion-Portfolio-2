@@ -652,7 +652,7 @@ function LiveCover({ spec, active }: { spec: RiveSpec; active: boolean }) {
   return (
     <div ref={ref} className={`rive-cover absolute inset-0 transition-[opacity,filter] duration-700 ${active ? "md:opacity-100" : "md:opacity-60 md:grayscale"}`}>
       <span className="rive-cover__word font-display font-bold uppercase tracking-tighter" aria-hidden>Rive</span>
-      {near && <div className="absolute inset-[6%]"><RivePiece spec={spec} lang={language} interactive={false} /></div>}
+      {near && <div className="absolute inset-[6%]"><RivePiece spec={spec} lang={language} interactive={false} playing={active} /></div>}
     </div>
   );
 }
