@@ -96,7 +96,7 @@ export const projects: Project[] = [
     title: "Minimalist",
     category: "Style",
     image: "/covers/minimalist.webp",
-    videos: ["PTHEPM34wlk", "PgOQ2mEBIFw", "20b8lFZ3I9c", "NTON1b1vmeI"]
+    videos: ["/videos/how-inflation-works.mp4", "/videos/parkinsons-law.mp4", "/videos/how-a-photo-travels.mp4", "/videos/one-day-everything-changes.mp4", "PTHEPM34wlk", "PgOQ2mEBIFw", "20b8lFZ3I9c", "NTON1b1vmeI"]
   },
   {
     id: 11,
@@ -199,6 +199,10 @@ export const fileTitles: Record<string, string> = {
   "/videos/flower-in-a-hurricane.mp4": "Flower in a Hurricane",
   "/videos/irresponsables.mp4": "Irresponsables",
   "/videos/only-call-me-when-youre-high.mp4": "Only call me when you're high",
+  "/videos/how-inflation-works.mp4": "How Inflation Works",
+  "/videos/parkinsons-law.mp4": "Parkinson's Law",
+  "/videos/how-a-photo-travels.mp4": "How a Photo Travels",
+  "/videos/one-day-everything-changes.mp4": "One Day, Everything Changes",
 };
 
 // Share links point to the portfolio, not to YouTube: /v/<key> opens the style with that video on top.
