@@ -67,6 +67,14 @@ const SOCIAL_SUBS: SubCategory[] = [
 ];
 
 export const projects: Project[] = [
+  // The order here is the order on the site
+  {
+    id: 7,
+    title: "UX UI & SaaS",
+    category: "Interface",
+    image: "/covers/ux-ui.webp",
+    videos: ["/videos/spotify-saas-horizontal.mp4", "/videos/spotify-saas-vertical.mp4", "/videos/pinterest-saas-horizontal.mp4", "/videos/pinterest-saas-vertical.mp4", "/videos/cashea-saas-horizontal.mp4", "/videos/cashea-saas-vertical.mp4", "/videos/arq-saas-horizontal.mp4", "/videos/arq-saas-vertical.mp4", "/videos/clickup-saas-horizontal.mp4", "/videos/clickup-saas-vertical.mp4", "/videos/oscar-health-saas.mp4", "09rOZHMihbc", "ajPRSX3PAgk", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+  },
   {
     id: 4,
     title: "Social Media",
@@ -77,11 +85,18 @@ export const projects: Project[] = [
     videos: social.map(([id]) => id),
   },
   {
-    id: 7,
-    title: "UX UI & SaaS",
-    category: "Interface",
-    image: "/covers/ux-ui.webp",
-    videos: ["/videos/spotify-saas-horizontal.mp4", "/videos/spotify-saas-vertical.mp4", "/videos/pinterest-saas-horizontal.mp4", "/videos/pinterest-saas-vertical.mp4", "/videos/cashea-saas-horizontal.mp4", "/videos/cashea-saas-vertical.mp4", "/videos/arq-saas-horizontal.mp4", "/videos/arq-saas-vertical.mp4", "/videos/clickup-saas-horizontal.mp4", "/videos/clickup-saas-vertical.mp4", "/videos/oscar-health-saas.mp4", "09rOZHMihbc", "ajPRSX3PAgk", "8N2LEo9ysXc", "F40p_FA9BnU", "x4VkU7qg_LQ"]
+    id: 2,
+    title: "Kinetic Typography",
+    category: "Typography",
+    image: "/covers/kinetic.webp",
+    videos: ["/videos/type-beat.mp4", "/videos/flower-in-a-hurricane.mp4", "/videos/irresponsables.mp4", "/videos/only-call-me-when-youre-high.mp4", "Rc0yG9p9-ns", "PpMRNkPnA6o", "LuYrlKh2_Lo"]
+  },
+  {
+    id: 3,
+    title: "Minimalist",
+    category: "Style",
+    image: "/covers/minimalist.webp",
+    videos: ["PTHEPM34wlk", "PgOQ2mEBIFw", "20b8lFZ3I9c", "NTON1b1vmeI"]
   },
   {
     id: 11,
@@ -125,20 +140,6 @@ export const projects: Project[] = [
     category: "Branding",
     image: "/covers/logo-animation.webp",
     videos: ["YOyoXkFTp50", "gKfQuRYIzS0", "36Zd44weTmA", "4YD__Ie-ghY", "Ua3sqZmoKrQ", "eOTPjy-Fow8", "rZVFAHm61UM", "DOMCyp-lHq0", "bBcI5DwbNrw", "s0AvuRQP16M"]
-  },
-  {
-    id: 2,
-    title: "Kinetic Typography",
-    category: "Typography",
-    image: "/covers/kinetic.webp",
-    videos: ["/videos/type-beat.mp4", "/videos/flower-in-a-hurricane.mp4", "/videos/irresponsables.mp4", "/videos/only-call-me-when-youre-high.mp4", "Rc0yG9p9-ns", "PpMRNkPnA6o", "LuYrlKh2_Lo"]
-  },
-  {
-    id: 3,
-    title: "Minimalist",
-    category: "Style",
-    image: "/covers/minimalist.webp",
-    videos: ["PTHEPM34wlk", "PgOQ2mEBIFw", "20b8lFZ3I9c", "NTON1b1vmeI"]
   },
   {
     id: 8,
