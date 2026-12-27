@@ -38,6 +38,9 @@ const details: Record<number, { en: string; es: string; tags: string[] }> = {
   11: { en: "Motion you can play with. I design and animate interactive pieces in Rive — buttons, selectors and characters with state machines that react to hover, clicks and taps — ready to drop into websites and apps as tiny, sharp files that run in real time.",
         es: "Motion para jugar. Diseño y animo piezas interactivas en Rive —botones, selectores y personajes con state machines que reaccionan al mouse, a los clicks y al toque— listas para sumar a webs y apps como archivos livianos y nítidos que corren en tiempo real.",
         tags: ["Rive", "State Machines", "Data Binding", "Web Runtime"] },
+  12: { en: "Products built and animated in 3D, piece by piece. Exploded views, macro shots and studio light show what is inside, how it fits together and why it matters, with on-screen type and sound design timed to every move. Ideal for product launches, ads and hero videos.",
+        es: "Productos construidos y animados en 3D, pieza por pieza. Vistas explotadas, planos macro y luz de estudio muestran qué hay adentro, cómo encaja y por qué importa, con textos en pantalla y diseño sonoro sincronizados con cada movimiento. Ideal para lanzamientos de producto, anuncios y videos principales de una web.",
+        tags: ["Blender", "Claude Code"] },
 };
 
 // /v/<key> is the share link; /?v=<key> is the first version of it and keeps working

@@ -2,8 +2,8 @@ import { useLanguage } from "../context/LanguageContext";
 
 // Design style names (matches the project styles in the grid)
 const ITEMS = {
-  en: ["UX / UI", "Social Media", "Kinetic Typography", "Minimalist", "Interactive Motion", "Logo & Brand Intros", "Dynamic Backgrounds", "Long Form"],
-  es: ["UX / UI", "Redes Sociales", "Tipografía Cinética", "Minimalista", "Motion Interactivo", "Logos e Intros de Marca", "Fondos Dinámicos", "Formato Largo"],
+  en: ["UX / UI", "3D Product", "Social Media", "Kinetic Typography", "Minimalist", "Interactive Motion", "Logo & Brand Intros", "Dynamic Backgrounds", "Long Form"],
+  es: ["UX / UI", "Producto 3D", "Redes Sociales", "Tipografía Cinética", "Minimalista", "Motion Interactivo", "Logos e Intros de Marca", "Fondos Dinámicos", "Formato Largo"],
 };
 
 export default function Marquee() {
