@@ -7,6 +7,7 @@ const MAIN: { ids: LogoId[]; level: number } = { ids: ["ae"], level: 10 };
 const TOOLS: { ids: LogoId[]; level: number }[] = [
   { ids: ["pr"], level: 9 },
   { ids: ["ps"], level: 8 },
+  { ids: ["blender"], level: 8 },
   { ids: ["ai"], level: 6 },
   { ids: ["elevenlabs"], level: 6 },
   { ids: ["higgsfield", "magnific", "seedream", "runway"], level: 9 },
