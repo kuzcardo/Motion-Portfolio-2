@@ -81,7 +81,7 @@ export const projects: Project[] = [
     isNew: true,
     category: "3D",
     image: "/covers/3d-product.webp",
-    videos: ["/videos/macbook-pro-inside-out.mp4", "/videos/galaxy-s26-ultra.mp4"]
+    videos: ["/videos/rolex-no-battery.mp4", "/videos/macbook-pro-inside-out.mp4", "/videos/galaxy-s26-ultra.mp4"]
   },
   {
     id: 4,
@@ -168,7 +168,7 @@ export const projects: Project[] = [
 ];
 
 // Horizontal (16:9) videos — everything else is a vertical Short (verified against YouTube)
-export const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI', '/videos/bbva-saas-horizontal.mp4', '/videos/spotify-saas-horizontal.mp4', '/videos/pinterest-saas-horizontal.mp4', '/videos/cashea-saas-horizontal.mp4', '/videos/arq-saas-horizontal.mp4', '/videos/clickup-saas-horizontal.mp4', '/videos/oscar-health-saas.mp4', '/videos/type-beat.mp4', '/videos/macbook-pro-inside-out.mp4']);
+export const horizontalIds = new Set(['-dff63avEx8', 'gKfQuRYIzS0', '2_jLrn3C_rk', 'Ua3sqZmoKrQ', '8N2LEo9ysXc', 'eOTPjy-Fow8', 'PpMRNkPnA6o', 'F40p_FA9BnU', 'NTON1b1vmeI', 'zYzLro-d5jo', 'k2wqBYzhlfs', 'ZsfVYNSwr4A', 'LfhWfHBPOMU', 'A8VsAxeQFkI', '/videos/bbva-saas-horizontal.mp4', '/videos/spotify-saas-horizontal.mp4', '/videos/pinterest-saas-horizontal.mp4', '/videos/cashea-saas-horizontal.mp4', '/videos/arq-saas-horizontal.mp4', '/videos/clickup-saas-horizontal.mp4', '/videos/oscar-health-saas.mp4', '/videos/type-beat.mp4', '/videos/macbook-pro-inside-out.mp4', '/videos/rolex-no-battery.mp4']);
 
 // Videos hosted on the site (public/videos) instead of YouTube: the id is the file path,
 // and the poster is the same name in .jpg
@@ -204,6 +204,7 @@ export const fileTitles: Record<string, string> = {
   "/videos/amores-prohibidos.mp4": "Jensen Huang: amores prohibidos",
   "/videos/tres-anos-de-milei.mp4": "Tres años de Milei",
   "/videos/apples-new-ceo.mp4": "Apple's New CEO",
+  "/videos/rolex-no-battery.mp4": "Rolex: No Battery",
   "/videos/macbook-pro-inside-out.mp4": "MacBook Pro: Inside Out",
   "/videos/galaxy-s26-ultra.mp4": "Galaxy S26 Ultra",
   "/videos/la-luz-de-la-luna.mp4": "La luz de la Luna",
