@@ -954,6 +954,15 @@ html.theme-light .orient__opt.is-on { color: #1a1612; background: #fff; box-shad
 .soft { position: relative; align-self: end; }
 .soft--main { padding: 22px 20px; border-radius: 20px; background: rgba(233,184,114,.05); }
 .soft--main .tl-card__stroke rect { stroke: rgba(233,184,114,.6); }
+.new-tag { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 5px 11px; border-radius: 999px; background: #E9B872; color: #1A1612; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; text-shadow: none; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .new-tag { position: relative; transform: scale(0); }
+  .new-tag.is-on { transform: none; animation: new-pop 0.7s 0.35s cubic-bezier(.22,1,.36,1) backwards, new-nudge 3.6s 2.4s ease-in-out infinite; }
+  .new-tag.is-on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #E9B872; opacity: 0; pointer-events: none; animation: new-ring 3.6s 2.4s ease-out infinite; }
+}
+@keyframes new-pop { 0% { transform: scale(0) rotate(-14deg); } 45% { transform: scale(1.28) rotate(5deg); } 70% { transform: scale(.93) rotate(-2deg); } 100% { transform: none; } }
+@keyframes new-nudge { 0%, 22%, 100% { transform: none; } 6% { transform: scale(1.16) rotate(-4deg); } 13% { transform: scale(.96) rotate(3deg); } }
+@keyframes new-ring { 0%, 4% { transform: none; opacity: .8; } 28%, 100% { transform: scale(1.5, 1.9); opacity: 0; } }
 .soft__head { display: flex; align-items: center; gap: 14px; }
 .soft__logos { display: flex; flex: none; gap: 5px; }
 .soft-logo { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }

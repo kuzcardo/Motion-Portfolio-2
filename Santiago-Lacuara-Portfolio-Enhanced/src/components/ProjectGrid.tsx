@@ -289,7 +289,7 @@ export default function ProjectGrid() {
                   {language === "es" ? "Estilo" : "Style"}
                 </span>
                 <h3 className="text-3xl md:text-5xl font-poppins font-bold uppercase tracking-tighter text-shadow-strong">
-                  {projTitle(selectedProject.title)}
+                  {projTitle(selectedProject.title)}{selectedProject.isNew && <NewTag />}
                 </h3>
                 {details[selectedProject.id] && (
                   <p className="mt-4 max-w-3xl text-sm md:text-base font-light leading-relaxed text-white/70">
@@ -378,6 +378,11 @@ function useIsMobile() {
   return m;
 }
 
+// Pops in when its card reaches the front, then gives a small bounce every few seconds
+function NewTag({ on = true }: { on?: boolean }) {
+  return <> <span className={`new-tag font-grotesk ${on ? "is-on" : ""}`}>New</span></>;
+}
+
 function StackCard({
   project, index, total, scrollY, metrics, lite, isTop, isPast, title, category, viewLabel, accessLabel, accessHref, desc, tags, onOpen,
 }: {
@@ -441,7 +446,7 @@ function StackCard({
           </div>
 
           <h3 className={`mt-4 md:mt-5 text-3xl ${title.length > 22 ? "md:text-[2rem] xl:text-[2.6rem]" : "md:text-4xl xl:text-5xl"} font-poppins font-bold tracking-tight leading-[1.02]`}>
-            {title}
+            {title}{project.isNew && <NewTag on={isTop || isPast} />}
           </h3>
           <p className={`mt-3 md:mt-5 text-[13px] md:text-[15px] font-light leading-relaxed text-white/65 ${locked ? "md:line-clamp-[8]" : "line-clamp-4 md:line-clamp-7"}`}>
             {desc}

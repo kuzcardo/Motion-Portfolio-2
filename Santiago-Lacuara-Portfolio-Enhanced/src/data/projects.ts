@@ -10,6 +10,7 @@ export interface Project {
   videos?: string[]; // YouTube video IDs
   requestAccess?: boolean; // not clickable: visitors ask by email for access to a private Drive
   rive?: RiveSpec[]; // interactive pieces: the modal shows live Rive canvases instead of videos
+  isNew?: boolean; // shows a "New" tag next to the title
   subs?: SubCategory[]; // tabs inside the modal ("All" + one per sub-category)
 }
 
@@ -77,6 +78,7 @@ export const projects: Project[] = [
   {
     id: 12,
     title: "3D Product",
+    isNew: true,
     category: "3D",
     image: "/covers/3d-product.webp",
     videos: ["/videos/macbook-pro-inside-out.mp4", "/videos/galaxy-s26-ultra.mp4"]
