@@ -81,7 +81,7 @@ export const projects: Project[] = [
     isNew: true,
     category: "3D",
     image: "/covers/3d-product.webp",
-    videos: ["/videos/rolex-no-battery.mp4", "/videos/macbook-pro-inside-out.mp4", "/videos/galaxy-s26-ultra.mp4"]
+    videos: ["/videos/imax-camera.mp4", "/videos/rolex-no-battery.mp4", "/videos/macbook-pro-inside-out.mp4", "/videos/galaxy-s26-ultra.mp4"]
   },
   {
     id: 4,
@@ -208,6 +208,7 @@ export const fileTitles: Record<string, string> = {
   "/videos/amores-prohibidos.mp4": "Jensen Huang: amores prohibidos",
   "/videos/tres-anos-de-milei.mp4": "Tres años de Milei",
   "/videos/apples-new-ceo.mp4": "Apple's New CEO",
+  "/videos/imax-camera.mp4": "IMAX: The Biggest Eye in Cinema",
   "/videos/rolex-no-battery.mp4": "Rolex: No Battery",
   "/videos/macbook-pro-inside-out.mp4": "MacBook Pro: Inside Out",
   "/videos/galaxy-s26-ultra.mp4": "Galaxy S26 Ultra",
